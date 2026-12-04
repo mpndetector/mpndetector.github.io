@@ -4,203 +4,62 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MPN Detector</title>
-<meta name="description" content="A research prototype that helps a doctor decide whether blood data looks like a myeloproliferative neoplasm, looks healthy, or is not enough to say.">
-<style>
-:root{
-  --paper:#f6f4ee; --card:#fffdf8; --ink:#1c1b19; --muted:#5b5a55; --rule:#d8d4c8;
-  --accent:#9a2a2a; --yes:#9a2a2a; --yes-bg:#f6e4e1; --no:#2c6a4a; --no-bg:#e1f0e7; --unsure:#8a6a12; --unsure-bg:#f6edcf;
-  --btn:#1c1b19; --btn-ink:#f6f4ee;
-}
-@media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){
-    --paper:#141413; --card:#1c1c1a; --ink:#ece9e1; --muted:#a8a69d; --rule:#3a3935;
-    --accent:#e08a84; --yes:#e8a29d; --yes-bg:#3a2321; --no:#8fcba9; --no-bg:#1f3028; --unsure:#e0c36b; --unsure-bg:#36301a;
-    --btn:#ece9e1; --btn-ink:#141413;
-  }
-}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 Charter,"Iowan Old Style","Palatino Linotype",Georgia,serif}
-main{max-width:760px;margin:0 auto;padding:48px 16px 80px}
-h1{font-size:clamp(34px,7vw,52px);line-height:1.1;margin:0 0 10px;letter-spacing:-.01em}
-h2{font-size:24px;margin:52px 0 12px;padding-top:18px;border-top:1px solid var(--rule)}
-p{margin:0 0 14px}
-.kicker{font:600 13px/1 system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:14px}
-.lede{font-size:20px;color:var(--muted);max-width:620px}
-.cta{display:flex;gap:12px;flex-wrap:wrap;margin:26px 0 8px}
-.btn{display:inline-block;font:600 15px system-ui,sans-serif;padding:12px 20px;border:1.5px solid var(--btn);border-radius:6px;text-decoration:none;background:var(--btn);color:var(--btn-ink)}
-.btn.ghost{background:transparent;color:var(--ink)}
-.btn:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-.note{font:14px/1.5 system-ui,sans-serif;color:var(--muted)}
-.answers{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));margin:18px 0}
-.ans{border:1px solid var(--rule);border-left-width:6px;border-radius:6px;padding:14px 16px;background:var(--card)}
-.ans b{display:block;font:700 15px/1.2 system-ui,sans-serif;letter-spacing:.06em;margin-bottom:6px}
-.ans.yes{border-left-color:var(--yes);background:var(--yes-bg)} .ans.yes b{color:var(--yes)}
-.ans.no{border-left-color:var(--no);background:var(--no-bg)} .ans.no b{color:var(--no)}
-.ans.un{border-left-color:var(--unsure);background:var(--unsure-bg)} .ans.un b{color:var(--unsure)}
-.ans span{font-size:15px;color:var(--ink)}
-ol.steps{padding-left:0;list-style:none;counter-reset:s;margin:0}
-ol.steps li{counter-increment:s;position:relative;padding:0 0 16px 44px}
-ol.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:30px;height:30px;border:1.5px solid var(--ink);border-radius:50%;font:600 14px/27px system-ui,sans-serif;text-align:center}
-.tw{overflow-x:auto}
-table{border-collapse:collapse;width:100%;font:15px/1.45 system-ui,sans-serif;min-width:560px}
-th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
-th{font-weight:600;color:var(--muted);font-size:13px;letter-spacing:.05em;text-transform:uppercase}
-.warn{border:1px solid var(--unsure);background:var(--unsure-bg);border-radius:6px;padding:14px 16px;font:15px/1.5 system-ui,sans-serif;margin:18px 0}
-
-.tabs{display:flex;gap:0;flex-wrap:wrap;margin:14px 0 12px;border:1.5px solid var(--ink);border-radius:6px;width:fit-content;overflow:hidden}
-.tabs button{font:600 14px system-ui,sans-serif;padding:9px 16px;border:0;border-right:1px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
-.tabs button:last-child{border-right:0}
-.tabs button[aria-pressed="true"]{background:var(--btn);color:var(--btn-ink)}
-.row{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
-.small{font:600 14px system-ui,sans-serif;padding:9px 14px;border:1.5px solid var(--ink);border-radius:6px;background:transparent;color:var(--ink);cursor:pointer}
-.small:hover{background:var(--card)}
-.small:disabled{opacity:.5;cursor:wait}
-.file{font:14px system-ui,sans-serif}
-.panel{border:1px solid var(--rule);background:var(--card);border-radius:8px;padding:18px;margin-top:14px}
-.status{font:14px/1.4 system-ui,sans-serif;color:var(--muted);min-height:20px}
-.big{font:700 26px/1.1 system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;margin:4px 0 12px}
-.big.yes{color:var(--yes)} .big.no{color:var(--no)} .big.un{color:var(--unsure)}
-.meter{position:relative;height:14px;border:1px solid var(--ink);border-radius:7px;margin:10px 0 26px;background:linear-gradient(90deg,var(--no-bg) 0 25%,var(--unsure-bg) 25% 75%,var(--yes-bg) 75% 100%)}
-.meter i{position:absolute;top:-6px;width:4px;height:24px;background:var(--ink);border-radius:2px;transform:translateX(-2px)}
-.meter span{position:absolute;top:18px;font:12px system-ui,sans-serif;color:var(--muted);transform:translateX(-50%)}
-.zbar{position:relative;height:12px;width:100%;min-width:140px;background:var(--rule);border-radius:2px}
-.zbar b{position:absolute;top:0;height:12px;background:var(--accent);border-radius:2px}
-.zbar u{position:absolute;left:50%;top:-2px;width:1px;height:16px;background:var(--ink)}
-.comb{margin-top:14px;padding-top:12px;border-top:1px solid var(--rule);font:15px/1.5 system-ui,sans-serif}
-.pill{display:inline-block;font:700 12px system-ui,sans-serif;letter-spacing:.05em;padding:3px 9px;border-radius:99px;margin-right:6px;text-transform:uppercase}
-.pill.yes{background:var(--yes-bg);color:var(--yes)} .pill.no{background:var(--no-bg);color:var(--no)} .pill.un{background:var(--unsure-bg);color:var(--unsure)} .pill.na{background:var(--rule);color:var(--muted)}
-footer{margin-top:60px;padding-top:18px;border-top:1px solid var(--rule)}
-a{color:var(--accent)}
-</style>
+<meta name="description" content="Research prototype that helps a doctor decide whether blood data looks like a myeloproliferative neoplasm, looks healthy, or is not enough to say.">
+<link rel="stylesheet" href="assets/site.css">
 </head>
 <body>
-<main>
-  <div class="kicker">Research prototype</div>
-  <h1>MPN Detector</h1>
-  <p class="lede">A tool that looks at a patient's blood data and gives the doctor one of three answers. It never makes the diagnosis. The doctor decides.</p>
-  <div class="cta">
-    <a class="btn" href="#demo">Try the demo</a>
-    <a class="btn ghost" href="#how">How it works</a>
+<header class="nav"><div class="wrap">
+  <a class="logo" href="index.html"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 4c5 6 8 9.500 8 14a8 8 0 0 1-16 0c0-4.500 3-8 8-14z"/><path d="M11.500 19h9M16 14.500v9"/></svg>MPN Detector</a>
+  <a class="l" href="index.html" aria-current="page">Overview</a><a class="l" href="omics.html">Multi-omics tool</a><a class="l" href="images.html">Image tool<span class="tag">Experimental</span></a><a class="l" href="method.html">Method and limits</a>
+</div></header>
+
+<main class="wrap" id="main">
+
+<div class="ctx">
+  <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.700 3.100 3 7 3s7-1.300 7-3V6M5 12v6c0 1.700 3.100 3 7 3s7-1.300 7-3v-6"/></svg>Public MPN datasets</span>
+  <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>No patient data stored</span>
+  <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4.5M12 17.4v.1"/></svg>Demo uses fake data</span>
+</div>
+<h1>Decision support for suspected myeloproliferative neoplasms</h1>
+<p class="lede">The tool reads a patient's lab data and gives the doctor one of three answers. It never diagnoses. The doctor decides whether to diagnose or order more tests.</p>
+
+<div class="hero na" style="margin-top:22px">
+  <div class="kick">The three possible answers</div>
+  <div class="grid2" style="margin-top:12px">
+    <div><span class="pill yes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4.5M12 17.4v.1"/></svg>Yes</span><p style="margin-top:8px">The data looks like MPN.</p></div>
+    <div><span class="pill no"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>No</span><p style="margin-top:8px">The data looks like a healthy sample.</p></div>
+    <div><span class="pill un"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.6 2.6 0 1 1 3.6 2.4c-.8.4-1.1.9-1.1 1.7M12 17v.1"/></svg>Insufficient evidence</span><p style="margin-top:8px">The data cannot support an answer. More tests are needed.</p></div>
   </div>
-  <p class="note">The demo uses a model trained on fake data. Please do not upload patient data.</p>
+  <p class="note" style="margin:6px 0 0">Saying "insufficient evidence" is a real answer, not a failure.</p>
+</div>
 
-  <h2>The three answers</h2>
-  <p>Myeloproliferative neoplasms (MPNs) are blood cancers in which the bone marrow makes too many blood cells. They can be hard to tell apart from other causes of high blood counts. The tool gives a clear answer only when the data supports one.</p>
-  <div class="answers">
-    <div class="ans yes"><b>YES</b><span>The data looks like MPN.</span></div>
-    <div class="ans no"><b>NO</b><span>The data looks like a healthy sample.</span></div>
-    <div class="ans un"><b>INSUFFICIENT EVIDENCE</b><span>The data cannot support an answer. More tests are needed.</span></div>
-  </div>
-  <p>Saying "insufficient evidence" is a real answer, not a failure. The tool says it when the chance is in the middle, when a data type is missing, or when the sample looks very different from the training data.</p>
+<div class="trust"><details><summary><span class="no"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4.5M12 17.4v.1"/></svg></span>Fake demo data</summary><p>The demo model is trained on made-up numbers. Its answers say nothing about real patients.</p></details><details><summary><span class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Cut-offs set in advance</summary><p>Below 25% is no, above 75% is yes. Anything between is insufficient evidence.</p></details><details><summary><span class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Limits shown</summary><p>Every result page lists what the tool cannot tell you.</p></details><details><summary><span class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>A person decides</summary><p>The tool produces a report. The doctor decides what to do with it.</p></details></div>
 
-  <h2 id="how">How it works</h2>
-  <ol class="steps">
-    <li><b>One model per data type.</b> Proteins, gene activity and DNA methylation each get their own model. The public datasets come from different people, so one model cannot use all three together.</li>
-    <li><b>Turn a chance into an answer.</b> Each model gives the chance that the sample is MPN. Below 25% is NO, above 75% is YES, and anything between is INSUFFICIENT EVIDENCE.</li>
-    <li><b>Combine carefully.</b> The final answer is YES or NO only when the data types agree. If they disagree, or any one is unsure, the answer is INSUFFICIENT EVIDENCE.</li>
-    <li><b>Show the reasons.</b> A one-page report lists the features that moved the answer, so the doctor can see why.</li>
-  </ol>
+<h2>Choose a tool</h2>
+<div class="grid2">
+  <section class="card tool">
+    <h3>Multi-omics tool</h3>
+    <p class="muted">Blood-based measurements: proteins, gene activity and DNA methylation. Run one data type or all three, and see the combined answer.</p>
+    <p class="note">Output: yes, no or insufficient evidence, with the features behind it.</p>
+    <a class="btn go" href="omics.html">Open the multi-omics tool</a>
+  </section>
+  <section class="card tool">
+    <h3>Image tool <span class="tag">Experimental</span></h3>
+    <p class="muted">Bone-marrow biopsy pictures. The plan is to separate three subtypes: ET, PV and MF. It is separate from the answer above and has no trained model yet.</p>
+    <p class="note">Output today: a mock result that shows the layout only.</p>
+    <a class="btn ghost go" href="images.html">Open the image tool</a>
+  </section>
+</div>
 
-  <h2 id="demo">Try the demo</h2>
-  <div class="warn"><b>Fake data only.</b> The model behind this demo was trained on made-up numbers, so the answers mean nothing about real patients. Please do not upload patient data. Your file is read in your browser and sent only to the demo service, which does not save it.</div>
-  <p>Pick a data type, then run a fake patient or upload a one-row CSV. Run more than one data type to see how the answers are combined.</p>
-  <div class="tabs" role="group" aria-label="Data type" id="tabs">
-    <button type="button" data-m="proteomics" aria-pressed="true">Proteomics</button>
-    <button type="button" data-m="rna" aria-pressed="false">RNA</button>
-    <button type="button" data-m="methylation" aria-pressed="false">Methylation</button>
-  </div>
-  <div class="row">
-    <button class="small" type="button" data-kind="healthy">Fake healthy patient</button>
-    <button class="small" type="button" data-kind="mpn">Fake MPN patient</button>
-    <button class="small" type="button" data-kind="unclear">Fake unclear patient</button>
-  </div>
-  <div class="row"><label class="file">Or upload a CSV with one patient row: <input type="file" id="csv" accept=".csv,text/csv"></label></div>
-  <div class="status" id="status" role="status" aria-live="polite">The first request can take up to a minute while the service wakes up.</div>
-  <div class="panel" id="out" hidden></div>
-  <div class="panel" id="comb" hidden></div>
+<h2>Why the answer can be "insufficient evidence"</h2>
+<ol class="steps">
+  <li><b>One model per data type.</b> The public datasets come from different people, so one model cannot use all three data types together.</li>
+  <li><b>A chance becomes an answer.</b> Each model gives the chance the sample is MPN. A middle chance is not forced into yes or no.</li>
+  <li><b>Any doubt wins.</b> The combined answer is yes or no only when every data type that was run agrees.</li>
+</ol>
 
-  <h2>Where the data comes from</h2>
-  <div class="tw"><table>
-    <thead><tr><th>Data type</th><th>Source</th><th>Status</th></tr></thead>
-    <tbody>
-      <tr><td>Platelet proteins</td><td>PXD046324 (PRIDE)</td><td>Per-sample values not public yet. Asking the authors.</td></tr>
-      <tr><td>Gene activity (RNA)</td><td>GSE111410 (GEO)</td><td>Loader still to write</td></tr>
-      <tr><td>DNA methylation</td><td>GSE277889 (GEO)</td><td>Loader still to write</td></tr>
-      <tr><td>Bone-marrow images</td><td>Mendeley Data, 300 images (ET, PV, MF)</td><td>Experimental. Separate from the answer above.</td></tr>
-    </tbody>
-  </table></div>
-
-  <h2>What this is not</h2>
-  <div class="warn"><b>Not for clinical use.</b> This is a student research prototype. The demo model is trained on fake data. None of its answers describe a real patient, and the three-answer rule has not been tested on real patients.</div>
-  <p>Honest testing matters more than a high score here. The plan is to test on patients the model has not seen, to keep each hospital's samples together while testing, and to report both how well the model separates MPN from healthy and whether its stated chances match reality.</p>
-
-  <footer>
-    <p class="note">Course capstone project, BIOT 6900, Northeastern University. Research prototype, not medical advice.</p>
-  </footer>
+<footer>Student research prototype for BIOT 6900 at Northeastern University. Not medical advice and not for clinical use. A doctor makes every decision.</footer>
 </main>
-<script>
-(() => {
-const API = "https://dhairyab0069-mpn-detector-demo.hf.space";
-const NAMES = {proteomics:"Proteomics", rna:"RNA", methylation:"DNA methylation"};
-const CLS = {"yes":"yes","no":"no","insufficient evidence":"un"};
-const $ = s => document.querySelector(s);
-let modality = "proteomics"; const results = {};
-const status = t => { $("#status").textContent = t; };
-const esc = t => String(t).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
-document.querySelectorAll("#tabs button").forEach(b => b.addEventListener("click", () => {
-  modality = b.dataset.m;
-  document.querySelectorAll("#tabs button").forEach(x => x.setAttribute("aria-pressed", x === b));
-}));
-async function call(path, body){
-  const r = await fetch(API + path, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)});
-  if (!r.ok) throw new Error("The service answered " + r.status);
-  return r.json();
-}
-function show(r){
-  results[r.modality] = r.answer;
-  const cls = CLS[r.answer];
-  let h = `<div class="note">${NAMES[r.modality]}</div><div class="big ${cls}">${esc(r.answer)}</div>`;
-  if (r.chance !== null){
-    const pos = (r.chance * 100).toFixed(1);
-    h += `<div>Chance of MPN: <b>${Math.round(r.chance * 100)}%</b></div>
-      <div class="meter" aria-hidden="true"><i style="left:${pos}%"></i><span style="left:25%">25%</span><span style="left:75%">75%</span></div>
-      <p class="note">Below 25% is no, above 75% is yes, and anything between is insufficient evidence.</p>`;
-  }
-  if (r.features.length){
-    h += `<div class="tw"><table><thead><tr><th>Feature</th><th>Healthy mean</th><th>MPN mean</th><th>This patient</th><th></th></tr></thead><tbody>` +
-      r.features.map(f => { const w = Math.min(Math.abs(f.patient), 3) / 3 * 50;
-        return `<tr><td>${esc(f.feature)}</td><td>${f.healthy}</td><td>${f.mpn}</td><td>${f.patient}</td><td><div class="zbar"><u></u><b style="${f.patient >= 0 ? "left:50%" : "left:" + (50 - w) + "%"};width:${w}%"></b></div></td></tr>`; }).join("") +
-      `</tbody></table></div><p class="note">Values are z-scores: where the healthy group, the MPN group and this patient sit. This shows where the patient sits, not why the model answered.</p>`;
-  }
-  h += `<p class="note">${esc(r.note)}</p>`;
-  const out = $("#out"); out.innerHTML = h; out.hidden = false;
-  combine();
-}
-async function combine(){
-  const answers = {}; Object.keys(NAMES).forEach(m => answers[m] = results[m] || "not available");
-  const c = await call("/api/combine", {answers});
-  const pills = Object.keys(NAMES).map(m => { const a = results[m]; return `<span class="pill ${a ? CLS[a] : "na"}">${NAMES[m]}: ${a || "not run"}</span>`; }).join(" ");
-  const box = $("#comb"); box.hidden = false;
-  box.innerHTML = `<div class="note">Combined answer</div><div class="big ${CLS[c.answer]}">${esc(c.answer)}</div><div class="comb">${pills}</div>
-    <p class="note">The combined answer is yes or no only when every data type that was run agrees. If they disagree, or any one is unsure, it is insufficient evidence. This rule has not been tested on real patients.</p>`;
-}
-function busy(on){ document.querySelectorAll(".small").forEach(b => b.disabled = on); }
-async function run(fn){
-  busy(true); status("Working… the service may take up to a minute to wake up.");
-  try { show(await fn()); status("Done."); } catch (e) { status("Something went wrong: " + e.message + ". Try again in a minute."); }
-  busy(false);
-}
-document.querySelectorAll("[data-kind]").forEach(b => b.addEventListener("click", () => run(() => call("/api/demo", {modality, kind:b.dataset.kind}))));
-$("#csv").addEventListener("change", async ev => {
-  const f = ev.target.files[0]; if (!f) return;
-  const rows = (await f.text()).trim().split(/\r?\n/).map(l => l.split(","));
-  if (rows.length !== 2){ status("The file must have a header row and exactly one patient row."); return; }
-  const values = {}; rows[0].forEach((c, i) => { const v = parseFloat(rows[1][i]); if (!Number.isNaN(v)) values[c.trim()] = v; });
-  run(() => call("/api/predict", {modality, values}));
-});
-})();
-</script>
 </body>
 </html>

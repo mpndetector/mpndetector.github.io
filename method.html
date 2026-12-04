@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Method and limits | MPN Detector</title>
+<meta name="description" content="How the MPN Detector reaches an answer, its data sources and its limits.">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<header class="nav"><div class="wrap">
+  <a class="logo" href="index.html"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 4c5 6 8 9.500 8 14a8 8 0 0 1-16 0c0-4.500 3-8 8-14z"/><path d="M11.500 19h9M16 14.500v9"/></svg>MPN Detector</a>
+  <a class="l" href="index.html">Overview</a><a class="l" href="omics.html">Multi-omics tool</a><a class="l" href="images.html">Image tool<span class="tag">Experimental</span></a><a class="l" href="method.html" aria-current="page">Method and limits</a>
+</div></header>
+
+<main class="wrap" id="main">
+
+<h1>Method and limits</h1>
+<p class="lede">How the tool reaches an answer, where the data comes from, and what it cannot do.</p>
+
+<h2>How it works</h2>
+<ol class="steps">
+  <li><b>Prepare the data.</b> Each public dataset is loaded into one common table: a sample ID, a data type, a tissue and a label (MPN or healthy). Raw files are never edited.</li>
+  <li><b>One model per data type.</b> Simple models come first (logistic regression), with a random forest and boosted trees tried against it. A fancier model is used only if it clearly beats the simple one, with better calibration.</li>
+  <li><b>Test honestly.</b> Models are tested on people they have not seen, with each hospital's samples kept together. The tool reports how well it separates MPN from healthy (AUC) and whether its stated chances match reality (calibration).</li>
+  <li><b>Turn chances into answers.</b> Below 25% is no, above 75% is yes, and anything between is insufficient evidence. Missing data gives insufficient evidence.</li>
+  <li><b>Combine.</b> The combined answer is yes or no only when every data type that was run agrees.</li>
+</ol>
+
+<h2>Data sources</h2>
+<div class="card tw"><table>
+  <thead><tr><th>Data type</th><th>Source</th><th>People</th><th>Status</th></tr></thead>
+  <tbody>
+    <tr><td>Platelet proteins</td><td>PXD046324</td><td>ET, PV and healthy controls</td><td>Per-sample values not public yet</td></tr>
+    <tr><td>Gene activity (RNA)</td><td>GSE111410</td><td>ET, PV and healthy controls, 22 samples</td><td>Loader to write</td></tr>
+    <tr><td>DNA methylation</td><td>GSE277889</td><td>MF, PV, ET and healthy controls, 52 samples</td><td>Loader to write</td></tr>
+    <tr><td>Bone-marrow images</td><td>Mendeley Data</td><td>ET, PV and MF, 300 images</td><td>Experimental, no healthy set</td></tr>
+  </tbody>
+</table></div>
+<p class="note" style="margin-top:8px">The first three sets come from different people, so no single patient has all three data types.</p>
+
+<h2>Limits</h2>
+<div class="flags">
+  <div class="flag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4.5M12 17.4v.1"/></svg><span><b>The demo uses fake data.</b> Nothing it returns describes a real patient.</span></div>
+  <div class="flag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4.5M12 17.4v.1"/></svg><span><b>Small studies.</b> Tens of patients can make a model look better than it is.</span></div>
+  <div class="flag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4.5M12 17.4v.1"/></svg><span><b>Batch effects.</b> In the platelet protein set, the run plate almost matches the disease group, so only PV against healthy can be compared fairly.</span></div>
+  <div class="flag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4.5M12 17.4v.1"/></svg><span><b>Different people and tissues.</b> The data types are combined by their answers, not patient by patient.</span></div>
+</div>
+
+<h2>Deployment considerations</h2>
+<ul>
+  <li><b>Privacy.</b> This demo runs on a public cloud service, so only fake data may be used. A real tool would need to run inside the hospital's own systems and follow its privacy rules.</li>
+  <li><b>Human in the loop.</b> The tool gives a report. A doctor decides whether to diagnose or order more tests.</li>
+  <li><b>Before real use.</b> It would need testing on real patients from other hospitals and review by clinicians.</li>
+</ul>
+
+<footer>Student research prototype for BIOT 6900 at Northeastern University. Not medical advice and not for clinical use. A doctor makes every decision.</footer>
+</main>
+
+</body>
+</html>
