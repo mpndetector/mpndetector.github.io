@@ -10,70 +10,40 @@
 <body>
 <header class="nav"><div class="wrap">
   <a class="logo" href="index.html"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 4c5 6 8 9.500 8 14a8 8 0 0 1-16 0c0-4.500 3-8 8-14z"/><path d="M11.500 19h9M16 14.500v9"/></svg>MPN Detector</a>
-  <a class="l" href="index.html">Overview</a><a class="l" href="omics.html" aria-current="page">Multi-omics tool</a><a class="l" href="images.html">Image tool<span class="tag">Experimental</span></a><a class="l" href="method.html">Method and limits</a>
+  <a class="l" href="index.html">Overview</a><a class="l" href="omics.html" aria-current="page">Multi-omics tool</a><a class="l" href="images.html">Image tool<span class="tag">Experimental</span></a><a class="l" href="method.html">Method</a>
 </div></header>
-<div class="status" role="region" aria-label="Report status"><div class="wrap">
-  <span><span class="dot"></span><b>Automated check</b>, not reviewed by a person</span>
-  <span><b>Fake demo data.</b> Answers mean nothing about real patients.</span><span>Not for clinical use</span>
-  <span class="grow"><a href="method.html">Method and limits</a></span>
-</div></div>
+<div class="banner2" role="note">Demo model trained on fake data. Not for clinical use.</div>
 <main class="wrap" id="main">
 
-<div class="ctx" aria-label="Report context">
-  <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.700 3.100 3 7 3s7-1.300 7-3V6M5 12v6c0 1.700 3.100 3 7 3s7-1.300 7-3v-6"/></svg>Fake demo data</span>
-  <span class="chip">Model: logistic regression</span>
-  <span class="chip">Cut-offs: 25% and 75%</span>
-  <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Files are not saved</span>
-</div>
 <h1>Multi-omics tool</h1>
 
 <section class="hero na" id="hero" aria-live="polite">
-  <div class="kick" id="hkick">Combined answer</div>
   <div class="answer" id="hans"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12"/></svg><span>No answer yet</span></div>
-  <p id="hsub" class="muted" style="margin:0">Run at least one data type below. The combined answer appears here.</p>
-  <div class="legend" id="legend" role="group" aria-label="Filter the results by data type"></div>
+  <p id="hsub" class="muted" style="margin:0">Add a patient below.</p>
+  <div class="chips" id="legend" role="group" aria-label="Show one data type"></div>
+  <div class="oneflag" id="flag" hidden></div>
 </section>
 
-<div class="trust"><details><summary><span class="no"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4.5M12 17.4v.1"/></svg></span>Fake data</summary><p>The demo model learned from made-up numbers. Answers mean nothing about real patients.</p></details><details><summary><span class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Fixed cut-offs</summary><p>Below 25% is no, above 75% is yes, and anything between is insufficient evidence.</p></details><details><summary><span class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Missing data is not guessed</summary><p>A missing data type or column gives insufficient evidence, never a guess.</p></details><details><summary><span class="no"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4.5M12 17.4v.1"/></svg></span>Not tested on real patients</summary><p>The combine rule has only been tried on fake data.</p></details><details><summary><span class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>A person decides</summary><p>This page makes a report. The doctor decides.</p></details></div>
-
-<h2>Flags</h2>
-<div class="flags" id="flags"><div class="flag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.6 2.6 0 1 1 3.6 2.4c-.8.4-1.1.9-1.1 1.7M12 17v.1"/></svg><span>Nothing to check yet. Flags appear after you run a data type.</span></div></div>
-
-<h2>Run a data type</h2>
-<div class="card">
-  <div class="tabs" id="tabs" role="group" aria-label="Data type">
-    <button type="button" data-m="proteomics" aria-pressed="true">Proteomics</button>
-    <button type="button" data-m="rna" aria-pressed="false">RNA</button>
-    <button type="button" data-m="methylation" aria-pressed="false">Methylation</button>
-  </div>
-  <p class="note" id="src" style="margin:4px 0 8px"></p>
-  <div class="row">
-    <button class="btn sm" type="button" data-kind="healthy">Fake healthy patient</button>
-    <button class="btn sm" type="button" data-kind="mpn">Fake MPN patient</button>
-    <button class="btn sm" type="button" data-kind="unclear">Fake unclear patient</button>
-  </div>
-  <div class="row"><label class="note">Or upload a CSV with a header row and one patient row: <input type="file" id="csv" accept=".csv,text/csv"></label></div>
-  <div class="live" id="live" role="status" aria-live="polite">The first request can take up to a minute while the service wakes up.</div>
+<div class="tabs" id="tabs" role="group" aria-label="Data type">
+  <button type="button" data-m="proteomics" aria-pressed="true">Proteomics</button>
+  <button type="button" data-m="rna" aria-pressed="false">RNA</button>
+  <button type="button" data-m="methylation" aria-pressed="false">Methylation</button>
 </div>
-
-<h2>Results by data type</h2>
-<div class="list" id="list">
-  <details class="item" data-m="proteomics"><summary><span class="name">Proteomics</span><span class="line">Not run</span><span class="pills"><span class="pill na">Not run</span></span></summary></details>
-  <details class="item" data-m="rna"><summary><span class="name">RNA</span><span class="line">Not run</span><span class="pills"><span class="pill na">Not run</span></span></summary></details>
-  <details class="item" data-m="methylation"><summary><span class="name">DNA methylation</span><span class="line">Not run</span><span class="pills"><span class="pill na">Not run</span></span></summary></details>
+<label class="drop" id="drop" for="csv"><b>Drop a patient file here</b>or click to choose a CSV with one patient row<input type="file" id="csv" accept=".csv,text/csv"></label>
+<div class="links" id="links">
+  <span>No file? Try a fake patient:</span>
+  <button type="button" data-kind="healthy">healthy</button>
+  <button type="button" data-kind="mpn">MPN</button>
+  <button type="button" data-kind="unclear">unclear</button>
+  <span class="spin" id="spin" aria-hidden="true"></span>
 </div>
+<div class="note" id="live" role="status" aria-live="polite" style="min-height:20px;margin-top:6px"></div>
 
-<details class="more"><summary>How the combined answer is made</summary><div class="in">
-  <p>Each data type has its own model. The combined answer is <b>yes</b> or <b>no</b> only when every data type that was run gives the same answer. If they disagree, or any one is insufficient, the combined answer is <b>insufficient evidence</b>. A wrong yes or no costs more than saying more tests are needed.</p>
-  <p class="note">This rule has not been tested on real patients.</p>
-</div></details>
-<details class="more"><summary>Limits of this tool</summary><div class="in">
-  <ul>
-    <li>The demo model is trained on fake data, so no answer here describes a real patient.</li>
-    <li>The public datasets come from different people in different tissues, so the data types are combined by their answers, not patient by patient.</li>
-    <li>Small studies (tens of patients) give uncertain results, and a model can look better than it is.</li>
-  </ul>
-  <p><a href="method.html">Read the full method and limits</a></p>
+<div class="list" id="list" style="margin-top:14px"></div>
+
+<details class="more" style="margin-top:22px"><summary>About this result</summary><div class="in">
+  <p>Each data type has its own model. The combined answer is yes or no only when every data type you ran agrees. Otherwise it is insufficient evidence. A chance below 25% is no, above 75% is yes.</p>
+  <p class="note">The demo model is trained on fake data and the rule has not been tested on real patients. <a href="method.html">Method and limits</a></p>
 </div></details>
 
 <footer>Student research prototype for BIOT 6900 at Northeastern University. Not medical advice and not for clinical use. A doctor makes every decision.</footer>
@@ -82,79 +52,73 @@
 (() => {
 const API = "https://dhairyab0069-mpn-detector-demo.hf.space";
 const NAMES = {proteomics:"Proteomics", rna:"RNA", methylation:"DNA methylation"};
-const SRC = {proteomics:"Source data type: platelet proteins.", rna:"Source data type: stem-cell gene activity.", methylation:"Source data type: blood-cell DNA methylation."};
 const CLS = {"yes":"yes","no":"no","insufficient evidence":"un"};
 const ICO = {yes:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4.5M12 17.4v.1"/></svg>`, no:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`, un:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.6 2.6 0 1 1 3.6 2.4c-.8.4-1.1.9-1.1 1.7M12 17v.1"/></svg>`, na:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12"/></svg>`};
 const LABEL = {yes:"Yes", no:"No", un:"Insufficient evidence"};
-const SUB = {yes:"Every data type that was run says the data looks like MPN.", no:"Every data type that was run says the data looks healthy.", un:"The data cannot support a yes or no. More tests are needed."};
+const SUB = {yes:"The data looks like MPN.", no:"The data looks like a healthy sample.", un:"The data cannot support an answer. More tests are needed."};
 const $ = s => document.querySelector(s);
 const esc = t => String(t).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 let modality = "proteomics"; const R = {}; let filter = null;
-$("#src").textContent = SRC[modality];
-
 document.querySelectorAll("#tabs button").forEach(b => b.addEventListener("click", () => {
-  modality = b.dataset.m; $("#src").textContent = SRC[modality];
-  document.querySelectorAll("#tabs button").forEach(x => x.setAttribute("aria-pressed", x === b));
+  modality = b.dataset.m; document.querySelectorAll("#tabs button").forEach(x => x.setAttribute("aria-pressed", x === b));
 }));
 async function call(path, body) {
   const r = await fetch(API + path, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)});
   if (!r.ok) throw new Error("the service answered " + r.status);
   return r.json();
 }
-function renderItem(m) {
-  const el = document.querySelector(`.item[data-m="${m}"]`); const r = R[m];
-  if (!r) return;
-  const c = CLS[r.answer];
-  const chance = r.chance === null ? "No chance given: required data was missing." : `Chance of MPN ${Math.round(r.chance*100)}%. Yes at 75% or more, no at 25% or less.`;
+function item(m) {
+  const r = R[m], c = CLS[r.answer];
+  const chance = r.chance === null ? "Required data was missing." : `Chance of MPN ${Math.round(r.chance*100)}%`;
   let body = "";
   if (r.chance !== null) body += `<div class="meter" aria-hidden="true"><i style="left:${(r.chance*100).toFixed(1)}%"></i><span style="left:25%">25%</span><span style="left:75%">75%</span></div>`;
-  if (r.features.length) body += `<div class="tw"><table><thead><tr><th>Feature</th><th>Healthy mean</th><th>MPN mean</th><th>This patient</th><th>Position</th></tr></thead><tbody>` +
-    r.features.map(f => { const w = Math.min(Math.abs(f.patient), 3)/3*50; return `<tr><td>${esc(f.feature)}</td><td>${f.healthy}</td><td>${f.mpn}</td><td>${f.patient}</td><td><div class="zbar"><u></u><b style="${f.patient>=0?"left:50%":"left:"+(50-w)+"%"};width:${w}%"></b></div></td></tr>`; }).join("") +
-    `</tbody></table></div><p class="note">z-scores: where the healthy group, the MPN group and this patient sit. This shows where the patient sits, not why the model answered.</p>`;
-  body += `<p class="note">${esc(r.note)}</p>`;
-  el.innerHTML = `<summary><span class="name">${NAMES[m]}</span><span class="line">${chance}</span><span class="pills"><span class="pill ${c}">${ICO[c]}${LABEL[c]}</span><span class="pill na">Run</span></span></summary><div class="body">${body}</div>`;
+  if (r.features.length) body += `<div class="tw"><table><thead><tr><th>Top features</th><th>This patient</th><th>Compared with healthy and MPN</th></tr></thead><tbody>` +
+    r.features.slice(0, 6).map(f => { const w = Math.min(Math.abs(f.patient), 3)/3*50; return `<tr><td>${esc(f.feature)}</td><td>${f.patient}</td><td><div class="zbar"><u></u><b style="${f.patient>=0?"left:50%":"left:"+(50-w)+"%"};width:${w}%"></b></div></td></tr>`; }).join("") + `</tbody></table></div><p class="note">Distance from the average sample, in standard units. To the right looks more like MPN for most of these features.</p>`;
+  return `<details class="item fade" data-m="${m}"><summary><span class="name">${NAMES[m]}</span><span class="line">${chance}</span><span class="pills"><span class="pill ${c}">${ICO[c]}${LABEL[c]}</span></span></summary><div class="body">${body}</div></details>`;
 }
-function flags() {
-  const run = Object.keys(R), ans = run.map(m => R[m].answer), out = [];
-  const add = (cls, ico, t) => out.push(`<div class="flag ${cls}">${ico}<span>${t}</span></div>`);
-  if (ans.includes("yes") && ans.includes("no")) add("alert", ICO.yes, "<b>Data types disagree.</b> One says yes and another says no, so the combined answer is insufficient evidence.");
-  if (run.some(m => R[m].chance === null)) add("alert", ICO.yes, "<b>Required data was missing</b> for at least one data type, so that one gives insufficient evidence.");
-  else if (ans.includes("insufficient evidence")) add("", ICO.un, "<b>At least one data type is unsure.</b> The chance fell between 25% and 75%.");
-  if (run.length < 3) add("", ICO.un, `<b>${run.length} of 3 data types run.</b> Run the others for a fuller picture.`);
-  if (!out.length) add("good", ICO.no, "Nothing flagged. All three data types were run and they agree.");
-  $("#flags").innerHTML = out.join("");
+function flagText() {
+  const run = Object.keys(R), ans = run.map(m => R[m].answer);
+  if (ans.includes("yes") && ans.includes("no")) return "Data types disagree.";
+  if (run.some(m => R[m].chance === null)) return "Some required data was missing.";
+  return "";
 }
-async function hero() {
-  const run = Object.keys(R);
-  const answers = {}; Object.keys(NAMES).forEach(m => answers[m] = R[m] ? R[m].answer : "not available");
-  const c = (await call("/api/combine", {answers})).answer, k = CLS[c];
-  const h = $("#hero"); h.className = "hero " + k;
+async function render() {
+  const run = Object.keys(R), answers = {};
+  Object.keys(NAMES).forEach(m => answers[m] = R[m] ? R[m].answer : "not available");
+  const k = CLS[(await call("/api/combine", {answers})).answer], h = $("#hero");
+  h.className = "hero " + k + " swap"; void h.offsetWidth;
   $("#hans").innerHTML = ICO[k] + `<span>${LABEL[k]}</span>`;
-  $("#hsub").textContent = SUB[k] + ` ${run.length} of 3 data types run.`;
-  const segs = Object.keys(NAMES).map(m => `<span style="flex:1;background:var(--${R[m] ? ({yes:"alert",no:"ok","insufficient evidence":"warn"})[R[m].answer] : "na"})"></span>`).join("");
-  $("#legend").innerHTML = Object.keys(NAMES).map(m => { const a = R[m] ? CLS[R[m].answer] : "na"; return `<button type="button" class="pill ${a}" data-f="${m}" aria-pressed="${filter === m}">${ICO[a]}${NAMES[m]}: ${R[m] ? LABEL[a].toLowerCase() : "not run"}</button>`; }).join("") +
-    (filter ? `<button type="button" class="pill na" data-f="">Show all</button>` : "");
-  $("#legend").querySelectorAll("button").forEach(b => b.addEventListener("click", () => { filter = b.dataset.f || null; applyFilter(); hero(); }));
+  $("#hsub").textContent = SUB[k] + (run.length < 3 ? ` Based on ${run.length} of 3 data types.` : "");
+  $("#legend").innerHTML = run.map(m => { const a = CLS[R[m].answer]; return `<button type="button" class="pill ${a}" data-f="${m}" aria-pressed="${filter === m}">${ICO[a]}${NAMES[m]}</button>`; }).join("") + (filter ? `<button type="button" class="pill na" data-f="">All</button>` : "");
+  $("#legend").querySelectorAll("button").forEach(b => b.addEventListener("click", () => { filter = b.dataset.f || null; list(); render(); }));
+  const ft = flagText(), f = $("#flag"); f.hidden = !ft; f.innerHTML = ft ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4.5M12 17.4v.1"/></svg><span>${ft}</span>` : "";
 }
-function applyFilter() { document.querySelectorAll(".item").forEach(el => el.style.display = !filter || el.dataset.m === filter ? "" : "none"); if (filter) { const el = document.querySelector(`.item[data-m="${filter}"]`); el.open = true; el.scrollIntoView({block:"nearest"}); } }
-function show(r) {
-  R[r.modality] = r; renderItem(r.modality); document.querySelectorAll(".item").forEach(e => e.open = false); document.querySelector(`.item[data-m="${r.modality}"]`).open = true; flags(); return hero();
+function list() {
+  const ms = Object.keys(R).filter(m => !filter || m === filter);
+  $("#list").innerHTML = ms.map(item).join("");
+  const last = $("#list").querySelector(`[data-m="${ms[ms.length - 1]}"]`); if (last) last.open = true;
 }
 const live = t => $("#live").textContent = t;
-function busy(on) { document.querySelectorAll("[data-kind]").forEach(b => b.disabled = on); }
+function busy(on) { $("#links").classList.toggle("busy", on); document.querySelectorAll("#links button").forEach(b => b.disabled = on); }
 async function run(fn) {
-  busy(true); live("Working. The service may take up to a minute to wake up.");
-  try { await show(await fn()); live("Done."); } catch (e) { live("Something went wrong: " + e.message + ". Try again in a minute."); }
+  busy(true); live("Working. The first request can take up to a minute.");
+  try { const r = await fn(); R[r.modality] = r; filter = null; list(); await render(); live(""); $("#hero").scrollIntoView({behavior:"smooth", block:"nearest"}); }
+  catch (e) { live("Something went wrong (" + e.message + "). Try again in a minute."); }
   busy(false);
 }
 document.querySelectorAll("[data-kind]").forEach(b => b.addEventListener("click", () => run(() => call("/api/demo", {modality, kind:b.dataset.kind}))));
-$("#csv").addEventListener("change", async ev => {
-  const f = ev.target.files[0]; if (!f) return;
+async function file(f) {
+  if (!f) return;
   const rows = (await f.text()).trim().split(/\r?\n/).map(l => l.split(","));
-  if (rows.length !== 2) { live("The file must have a header row and exactly one patient row."); return; }
+  if (rows.length !== 2) { live("The file needs a header row and exactly one patient row."); return; }
   const values = {}; rows[0].forEach((c, i) => { const v = parseFloat(rows[1][i]); if (!Number.isNaN(v)) values[c.trim()] = v; });
   run(() => call("/api/predict", {modality, values}));
-});
+}
+$("#csv").addEventListener("change", ev => file(ev.target.files[0]));
+const d = $("#drop");
+["dragenter","dragover"].forEach(e => d.addEventListener(e, ev => { ev.preventDefault(); d.classList.add("on"); }));
+["dragleave","drop"].forEach(e => d.addEventListener(e, ev => { ev.preventDefault(); d.classList.remove("on"); }));
+d.addEventListener("drop", ev => file(ev.dataTransfer.files[0]));
 })();
 </script>
 </body>

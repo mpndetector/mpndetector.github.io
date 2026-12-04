@@ -10,67 +10,38 @@
 <body>
 <header class="nav"><div class="wrap">
   <a class="logo" href="index.html"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 4c5 6 8 9.500 8 14a8 8 0 0 1-16 0c0-4.500 3-8 8-14z"/><path d="M11.500 19h9M16 14.500v9"/></svg>MPN Detector</a>
-  <a class="l" href="index.html">Overview</a><a class="l" href="omics.html">Multi-omics tool</a><a class="l" href="images.html" aria-current="page">Image tool<span class="tag">Experimental</span></a><a class="l" href="method.html">Method and limits</a>
+  <a class="l" href="index.html">Overview</a><a class="l" href="omics.html">Multi-omics tool</a><a class="l" href="images.html" aria-current="page">Image tool<span class="tag">Experimental</span></a><a class="l" href="method.html">Method</a>
 </div></header>
-<div class="status" role="region" aria-label="Report status"><div class="wrap">
-  <span><span class="dot"></span><b>Automated check</b>, not reviewed by a person</span>
-  <span><b>Experimental.</b> Mock output, no trained model.</span><span>Not for clinical use</span>
-  <span class="grow"><a href="method.html">Method and limits</a></span>
-</div></div>
+<div class="banner2" role="note">Experimental. Mock output, no trained model. Not for clinical use.</div>
 <main class="wrap" id="main">
 
-<div class="ctx">
-  <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.700 3.100 3 7 3s7-1.300 7-3V6M5 12v6c0 1.700 3.100 3 7 3s7-1.300 7-3v-6"/></svg>300 bone-marrow images, 3 subtypes</span>
-  <span class="chip">CC BY 4.0 dataset</span>
-  <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Picture stays in your browser</span>
-</div>
 <h1>Image tool <span class="tag" style="font-size:13px;vertical-align:middle">Experimental</span></h1>
 
-<section class="hero un" aria-live="polite">
-  <div class="kick">Status</div>
+<section class="hero un">
   <div class="answer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4.5M12 17.4v.1"/></svg><span>No trained model yet</span></div>
-  <p class="muted" style="margin:0">This page shows the planned layout. The numbers it returns are mock output made from the file, and they mean nothing. The tool is separate from the multi-omics answer.</p>
+  <p class="muted" style="margin:0">This page previews the layout. The scores it shows are placeholders.</p>
 </section>
 
-<div class="trust"><details><summary><span class="no"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4.5M12 17.4v.1"/></svg></span>Mock output</summary><p>No image model has been trained. The scores below are made up from the file's fingerprint.</p></details><details><summary><span class="no"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4.5M12 17.4v.1"/></svg></span>One-lab dataset</summary><p>All 300 images come from one hospital study, and capture dates are linked to the subtype. A model could learn the date, not the disease.</p></details><details><summary><span class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Picture not uploaded</summary><p>The picture is read in your browser. Only a short fingerprint of it is sent to the demo service.</p></details><details><summary><span class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Not a diagnosis</summary><p>Even a trained version would only suggest a subtype for a doctor to check.</p></details></div>
+<label class="drop" id="drop" for="img"><b>Drop a picture here</b>or click to choose one. It stays in your browser.<input id="img" type="file" accept="image/*"></label>
+<div class="note" id="live" role="status" aria-live="polite" style="min-height:20px;margin-top:6px"></div>
 
-<h2>Try the layout</h2>
-<div class="card">
-  <p class="muted" style="margin-top:0">Choose any picture. Do not use patient images.</p>
-  <div class="row"><label class="btn sm" for="img">Choose a picture</label><input id="img" type="file" accept="image/*" style="position:absolute;left:-9999px"><span class="note" id="fname">No picture chosen</span></div>
-  <div class="live" id="live" role="status" aria-live="polite"></div>
-  <div id="res" hidden>
-    <div class="grid2" style="margin-top:8px">
-      <div>
-        <div class="stage"><canvas id="cv"></canvas><div class="wm" aria-hidden="true">MOCK</div></div>
-        <div class="row"><label class="note">Mock heat overlay <input id="ov" type="range" min="0" max="100" value="55" aria-label="Overlay strength"></label></div>
-        <p class="note">The coloured overlay is an illustration of the planned heatmap. It is not computed from the picture.</p>
-      </div>
-      <div>
-        <div class="kick note" style="font-weight:700;letter-spacing:.08em;text-transform:uppercase">Mock subtype scores</div>
-        <div class="bars" id="bars" style="margin-top:8px"></div>
-        <p class="note" id="mnote"></p>
-      </div>
+<div id="res" hidden class="fade">
+  <div class="grid2" style="margin-top:8px;align-items:start">
+    <div>
+      <div class="stage"><canvas id="cv"></canvas><div class="wm" aria-hidden="true">MOCK</div></div>
+      <div class="row"><label class="note">Overlay <input id="ov" type="range" min="0" max="100" value="55" aria-label="Overlay strength"></label></div>
+    </div>
+    <div>
+      <div class="bars" id="bars"></div>
+      <p class="note" id="mnote" style="margin-top:12px"></p>
     </div>
   </div>
 </div>
 
-<h2>What the finished tool would do</h2>
-<ol class="steps">
-  <li><b>Cut the picture into tiles.</b> Biopsy slides are huge, so each is split into small squares.</li>
-  <li><b>Score each tile.</b> A simple pretrained model gives each tile a subtype score, starting with the simplest methods and only moving to larger ones if they clearly help.</li>
-  <li><b>Combine the tiles and show where.</b> The tile scores are averaged, and a heat overlay shows which areas drove the result.</li>
-  <li><b>Test honestly.</b> Hold out whole capture sessions, and check that the model is not just recognising the scanning date.</li>
-</ol>
-<details class="more"><summary>About the dataset</summary><div class="in">
-  <p>300 bone-marrow trephine biopsy images, 100 each of essential thrombocythemia (ET), polycythemia vera (PV) and myelofibrosis (MF), shared under a CC BY 4.0 licence. There are no healthy samples in this set, so it cannot say healthy versus disease.</p>
-  <p class="note">Source: Mendeley Data, and the Data in Brief paper (doi: 10.1016/j.dib.2023.109484).</p>
+<details class="more" style="margin-top:22px"><summary>About this tool</summary><div class="in">
+  <p>The planned tool cuts a bone-marrow picture into tiles, scores each tile for ET, PV or MF, and shows a heat overlay. The overlay and scores here are made up from the file, not computed from the picture.</p>
+  <p class="note">The dataset has 300 images from one lab, and capture dates are tied to the subtype, so a model could learn the date instead of the disease. It has no healthy samples. <a href="method.html">Method and limits</a></p>
 </div></details>
-<details class="more"><summary>Limits of this tool</summary><div class="in"><ul>
-  <li>No model has been trained, so any output here is a placeholder.</li>
-  <li>The images come from one lab and the capture date is tied to the subtype.</li>
-  <li>A healthy-versus-MPN demonstration would need a second dataset from a different source, so it could only be an exploratory demonstration.</li>
-</ul></div></details>
 
 <footer>Student research prototype for BIOT 6900 at Northeastern University. Not medical advice and not for clinical use. A doctor makes every decision.</footer>
 </main>
