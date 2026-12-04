@@ -141,8 +141,10 @@ main.wrap{max-width:760px}
 .drop b{color:var(--ink);display:block;font-size:17px;margin-bottom:2px}
 .drop input{position:absolute;left:-9999px}
 .links{display:flex;gap:6px 14px;flex-wrap:wrap;margin:12px 0 0;font-size:14px;color:var(--muted);align-items:center}
-.links button{background:none;border:0;padding:2px 0;color:var(--brand);font:600 14px system-ui,sans-serif;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.links button{background:var(--surface);border:1.5px solid var(--line);border-radius:99px;padding:6px 14px;color:var(--ink);font:600 14px system-ui,sans-serif;cursor:pointer}
+.links button:hover{border-color:var(--brand);color:var(--brand)}
 .links button:disabled{opacity:.5;cursor:wait}
+.links button:active{transform:scale(.97)}
 .spin{display:none;width:16px;height:16px;border:2px solid var(--line);border-top-color:var(--brand);border-radius:50%;animation:sp .8s linear infinite}
 .busy .spin{display:inline-block}
 @keyframes sp{to{transform:rotate(360deg)}}
