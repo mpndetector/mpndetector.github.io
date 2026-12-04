@@ -86,5 +86,9 @@ $("#img").addEventListener("change", async ev => {
 });
 })();
 </script>
+<script>
+(() => { const seen = new Set(); const go = a => { if (!a.href || seen.has(a.href) || a.origin !== location.origin) return; seen.add(a.href); const l = document.createElement("link"); l.rel = "prefetch"; l.href = a.href; document.head.appendChild(l); };
+document.querySelectorAll("a[href$='.html']").forEach(a => { a.addEventListener("mouseenter", () => go(a)); a.addEventListener("touchstart", () => go(a), {passive:true}); }); })();
+</script>
 </body>
 </html>

@@ -154,3 +154,17 @@ main.wrap{max-width:760px}
 .hero.na .answer{font-size:24px}
 .simple{max-width:760px;margin:0 auto}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* page switch: the header and banner stay put, only the content fades and slides */
+@view-transition{navigation:auto}
+.nav{view-transition-name:site-nav}
+.banner2{view-transition-name:site-banner}
+main{view-transition-name:site-main}
+::view-transition-old(site-main){animation:out .18s cubic-bezier(.4,0,1,1) both}
+::view-transition-new(site-main){animation:in .32s cubic-bezier(0,0,.2,1) .08s both}
+::view-transition-group(site-nav),::view-transition-group(site-banner){animation-duration:.3s}
+@keyframes out{to{opacity:0;transform:translateY(-6px)}}
+@keyframes in{from{opacity:0;transform:translateY(10px)}}
+main{animation:in .32s cubic-bezier(0,0,.2,1) both}  /* browsers without view transitions */
+@media (prefers-reduced-motion:reduce){::view-transition-old(*),::view-transition-new(*){animation:none!important}}
+.nav a.l{transition:color .2s,border-color .2s}
