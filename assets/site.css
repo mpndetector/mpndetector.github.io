@@ -158,7 +158,6 @@ main.wrap{max-width:760px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 /* page switch: the header and banner stay put, only the content fades and slides */
-@view-transition{navigation:auto}
 .nav{view-transition-name:site-nav}
 .banner2{view-transition-name:site-banner}
 main{view-transition-name:site-main}
@@ -170,3 +169,8 @@ main{view-transition-name:site-main}
 main{animation:in .32s cubic-bezier(0,0,.2,1) both}  /* browsers without view transitions */
 @media (prefers-reduced-motion:reduce){::view-transition-old(*),::view-transition-new(*){animation:none!important}}
 .nav a.l{transition:color .2s,border-color .2s}
+
+/* page switch: content fades and slides out, the next page fades and slides in */
+main{transition:opacity .22s ease,transform .22s ease}
+body.leaving main{opacity:0;transform:translateY(-8px)}
+.nav a.l{position:relative}
