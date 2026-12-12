@@ -174,3 +174,14 @@ main{animation:in .32s cubic-bezier(0,0,.2,1) both}  /* browsers without view tr
 main{transition:opacity .22s ease,transform .22s ease}
 body.leaving main{opacity:0;transform:translateY(-8px)}
 .nav a.l{position:relative}
+
+/* step 2: subtype vote shares */
+.sub2{margin-top:16px;padding-top:12px;border-top:1px dashed var(--line)}
+.sub2 h3{font-size:15px;margin:0 0 8px;display:flex;align-items:center;gap:8px}
+.vote{display:grid;grid-template-columns:36px 1fr 44px;gap:10px;align-items:center;font-size:14px;margin:6px 0}
+.vote span:first-child{font-weight:700}
+.vote span:last-child{color:var(--muted);text-align:right}
+.vbar{height:10px;background:var(--na-bg);border-radius:3px;overflow:hidden}
+.vbar b{display:block;height:10px;background:var(--brand);border-radius:3px}
+.hero .subtype{margin:8px 0 0;font-size:15px}
+.hero .subtype b{font-weight:700}

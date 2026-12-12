@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Method and limits | MPN Detector</title>
 <meta name="description" content="How the MPN Detector reaches an answer, its data sources and its limits.">
-<link rel="stylesheet" href="assets/site.css?v=4">
+<link rel="stylesheet" href="assets/site.css?v=5">
 </head>
 <body>
 <header class="nav"><div class="wrap">
@@ -21,7 +21,8 @@
 <h2>How it works</h2>
 <ol class="steps">
   <li><b>Prepare the data.</b> Each public dataset is loaded into one common table: a sample ID, a data type, a tissue and a label (MPN or healthy). Raw files are never edited.</li>
-  <li><b>One model per data type.</b> Simple models come first (logistic regression), with a random forest and boosted trees tried against it. A fancier model is used only if it clearly beats the simple one, with better calibration.</li>
+  <li><b>Step 1, healthy or MPN.</b> One logistic regression model per data type. It is the simplest model that fits the job: few patients and many features, one readable weight per protein or gene, and honest chances. A random forest and boosted trees are tested beside it only as a check, and never give the answer.</li>
+  <li><b>Step 2, which subtype.</b> Only when step 1 says yes, a random forest trained on MPN patients suggests the subtype (ET or PV). A subtype is named only with at least 60% of the forest's votes. It runs for RNA only: in the protein and methylation sets, the subtypes were measured in separate batches, so a model could learn the batch.</li>
   <li><b>Test honestly.</b> Models are tested on people they have not seen, with each hospital's samples kept together. The tool reports how well it separates MPN from healthy (AUC) and whether its stated chances match reality (calibration).</li>
   <li><b>Turn chances into answers.</b> Below 25% is no, above 75% is yes, and anything between is insufficient evidence. Missing data gives insufficient evidence.</li>
   <li><b>Combine.</b> The combined answer is yes or no only when every data type that was run agrees.</li>
@@ -32,8 +33,8 @@
   <thead><tr><th>Data type</th><th>Source</th><th>People</th><th>Status</th></tr></thead>
   <tbody>
     <tr><td>Platelet proteins</td><td>PXD046324</td><td>ET, PV and healthy controls</td><td>Per-sample values not public yet</td></tr>
-    <tr><td>Gene activity (RNA)</td><td>GSE111410</td><td>ET, PV and healthy controls, 22 samples</td><td>Loader to write</td></tr>
-    <tr><td>DNA methylation</td><td>GSE277889</td><td>MF, PV, ET and healthy controls, 52 samples</td><td>Loader to write</td></tr>
+    <tr><td>Gene activity (RNA)</td><td>GSE111410</td><td>10 ET, 5 PV and 7 healthy, 22 stem-cell samples</td><td>Loader to write</td></tr>
+    <tr><td>DNA methylation</td><td>GSE277889</td><td>52 blood samples on two arrays; the main one has 10 healthy and 30 MPN, mostly MF</td><td>Raw files to process</td></tr>
     <tr><td>Bone-marrow images</td><td>Mendeley Data</td><td>ET, PV and MF, 300 images</td><td>Experimental, no healthy set</td></tr>
   </tbody>
 </table></div>

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Multi-omics tool | MPN Detector</title>
 <meta name="description" content="Run proteomics, RNA or methylation data through the demo model and see a yes, no or insufficient evidence answer.">
-<link rel="stylesheet" href="assets/site.css?v=4">
+<link rel="stylesheet" href="assets/site.css?v=5">
 </head>
 <body>
 <header class="nav"><div class="wrap">
@@ -20,6 +20,7 @@
 <section class="hero na" id="hero" aria-live="polite">
   <div class="answer" id="hans"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12"/></svg><span>No answer yet</span></div>
   <p id="hsub" class="muted" style="margin:0">Add a patient below.</p>
+  <p id="hsubtype" class="subtype" hidden></p>
   <div class="chips" id="legend" role="group" aria-label="Show one data type"></div>
   <div class="oneflag" id="flag" hidden></div>
 </section>
@@ -42,7 +43,8 @@
 <div class="list" id="list" style="margin-top:14px"></div>
 
 <details class="more" style="margin-top:22px"><summary>About this result</summary><div class="in">
-  <p>Each data type has its own model. The combined answer is yes or no only when every data type you ran agrees. Otherwise it is insufficient evidence. A chance below 25% is no, above 75% is yes.</p>
+  <p>Step 1: each data type has its own logistic regression model. The combined answer is yes or no only when every data type you ran agrees. Otherwise it is insufficient evidence. A chance below 25% is no, above 75% is yes.</p>
+  <p>Step 2: when step 1 says yes, a random forest suggests the subtype (ET or PV). It runs for RNA only, and a subtype is named only with at least 60% of the forest's votes. Proteomics and methylation have no subtype step, because their subtypes were measured in separate batches.</p>
   <p class="note">The demo model is trained on fake data and the rule has not been tested on real patients. <a href="method.html">Method and limits</a></p>
 </div></details>
 
@@ -69,12 +71,21 @@ async function call(path, body) {
 }
 function item(m) {
   const r = R[m], c = CLS[r.answer];
-  const chance = r.chance === null ? "Required data was missing." : `Chance of MPN ${Math.round(r.chance*100)}%`;
+  const chance = (r.chance === null ? "Required data was missing." : `Chance of MPN ${Math.round(r.chance*100)}%`) + (r.subtype_p ? ` · subtype ${r.subtype === "subtype unclear" ? "unclear" : r.subtype}` : "");
   let body = "";
   if (r.chance !== null) body += `<div class="meter" aria-hidden="true"><i style="left:${(r.chance*100).toFixed(1)}%"></i><span style="left:25%">25%</span><span style="left:75%">75%</span></div>`;
   if (r.features.length) body += `<div class="tw"><table><thead><tr><th>Top features</th><th>This patient</th><th>Compared with healthy and MPN</th></tr></thead><tbody>` +
     r.features.slice(0, 6).map(f => { const w = Math.min(Math.abs(f.patient), 3)/3*50; return `<tr><td>${esc(f.feature)}</td><td>${f.patient}</td><td><div class="zbar"><u></u><b style="${f.patient>=0?"left:50%":"left:"+(50-w)+"%"};width:${w}%"></b></div></td></tr>`; }).join("") + `</tbody></table></div><p class="note">Distance from the average sample, in standard units. To the right looks more like MPN for most of these features.</p>`;
+  body += subtypeBlock(r);
   return `<details class="item fade" data-m="${m}"><summary><span class="name">${NAMES[m]}</span><span class="line">${chance}</span><span class="pills"><span class="pill ${c}">${ICO[c]}${LABEL[c]}</span></span></summary><div class="body">${body}</div></details>`;
+}
+function subtypeBlock(r) {
+  if (r.subtype === undefined) return "";		// an older API without step 2
+  if (!r.subtype_p) return `<div class="sub2"><p class="note"><b>Step 2, subtype:</b> ${esc(r.subtype_note)}</p></div>`;
+  const bars = Object.entries(r.subtype_p).sort((a, b) => b[1] - a[1]).map(([k, v]) =>
+    `<div class="vote"><span>${esc(k)}</span><div class="vbar"><b style="width:${(v*100).toFixed(0)}%"></b></div><span>${Math.round(v*100)}%</span></div>`).join("");
+  const named = r.subtype !== "subtype unclear";
+  return `<div class="sub2"><h3>Step 2, subtype <span class="pill ${named ? "na" : "un"}">${esc(named ? r.subtype : "Unclear")}</span></h3>${bars}<p class="note">${esc(r.subtype_note)}</p></div>`;
 }
 function flagText() {
   const run = Object.keys(R), ans = run.map(m => R[m].answer);
@@ -83,9 +94,12 @@ function flagText() {
   return "";
 }
 async function render() {
-  const run = Object.keys(R), answers = {};
-  Object.keys(NAMES).forEach(m => answers[m] = R[m] ? R[m].answer : "not available");
-  const k = CLS[(await call("/api/combine", {answers})).answer], h = $("#hero");
+  const run = Object.keys(R), answers = {}, subtypes = {};
+  Object.keys(NAMES).forEach(m => { answers[m] = R[m] ? R[m].answer : "not available"; subtypes[m] = R[m] && R[m].subtype_p ? R[m].subtype : null; });
+  const c = await call("/api/combine", {answers, subtypes}), k = CLS[c.answer], h = $("#hero");
+  const st = $("#hsubtype");
+  st.hidden = !(c.answer === "yes" && c.subtype !== undefined);
+  st.innerHTML = c.subtype === "not assessed" ? `<b>Subtype (step 2):</b> not assessed. Run the RNA tool to get a subtype.` : `<b>Subtype (step 2):</b> ${esc(c.subtype === "subtype unclear" ? "unclear" : c.subtype)}`;
   h.className = "hero " + k + " swap"; void h.offsetWidth;
   $("#hans").innerHTML = ICO[k] + `<span>${LABEL[k]}</span>`;
   $("#hsub").textContent = SUB[k] + (run.length < 3 ? ` Based on ${run.length} of 3 data types.` : "");
