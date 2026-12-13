@@ -5,7 +5,7 @@ A decision-support prototype that answers yes, no or insufficient evidence for s
 Live at <https://mpndetector.github.io/>. A static site: HTML, CSS and vanilla JavaScript, no build step, no libraries, no external requests, no trackers, no web fonts. Sounds are synthesized in the browser (no audio files).
 
 ## Two parts
-- `/` (this folder's `index.html`): the project page, a write-up of what we built, why, what failed and what is still wrong, with the diagrams.
+- `/` (this folder's `index.html`): the academic project page: title and authors, abstract, the data, methodology, a tabbed results table with the real-data numbers, an example-case carousel (synthetic cases from `assets/cases.js`), limitations and BibTeX. Layout styles are in `assets/page.css`.
 - `/demo/`: the interactive demo (multi-omics tool, image tool, method), served from its own repo, `mpndetector/demo`. It calls the demo API on Hugging Face, which trains on fake data only. Its pages link back to the project page. `omics.html`, `method.html` and `images.html` here only redirect old links to it.
 
 ## Run

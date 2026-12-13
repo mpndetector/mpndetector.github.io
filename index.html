@@ -1,21 +1,21 @@
 <!doctype html>
-<html lang="en" class="no-js" data-site-theme="blueprint-math" data-transition="wipe" data-ambient="stars" data-reveal-style="fade">
+<html lang="en" class="no-js" data-site-theme="blueprint-math" data-transition="wipe" data-ambient="none" data-reveal-style="fade">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MPN Detector</title>
-<meta name="description" content="A decision-support prototype that answers yes, no or insufficient evidence for suspected myeloproliferative neoplasms.">
-<meta name="theme-color" content="#eef3fb">
+<meta name="description" content="Three-answer decision support for suspected myeloproliferative neoplasms from public omics data.">
+<meta name="theme-color" content="#ffffff">
 <link rel="canonical" href="https://mpndetector.github.io/">
 <link rel="icon" type="image/png" href="favicon-64.png">
 <meta property="og:type" content="website">
 <meta property="og:title" content="MPN Detector">
-<meta property="og:description" content="A decision-support prototype that answers yes, no or insufficient evidence for suspected myeloproliferative neoplasms.">
+<meta property="og:description" content="Three-answer decision support for suspected myeloproliferative neoplasms from public omics data.">
 <meta property="og:url" content="https://mpndetector.github.io/">
 <meta property="og:image" content="https://mpndetector.github.io/assets/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="MPN Detector">
-<meta name="twitter:description" content="A decision-support prototype that answers yes, no or insufficient evidence for suspected myeloproliferative neoplasms.">
+<meta name="twitter:description" content="Three-answer decision support for suspected myeloproliferative neoplasms from public omics data.">
 <meta name="twitter:image" content="https://mpndetector.github.io/assets/og-image.png">
 <script>
 /* Shared theme protocol (all dhairyab0069.github.io pages): localStorage "theme" = light | dark | auto (absent = auto).
@@ -32,6 +32,7 @@
 <link rel="stylesheet" href="assets/base.css">
 <link rel="stylesheet" href="assets/components.css">
 <link rel="stylesheet" href="assets/controls.css">
+<link rel="stylesheet" href="assets/page.css">
 <script>
 /* Before first paint: mark JS available and open the motion gate unless the system or a saved choice says no. Storage may be blocked. */
 (function () {
@@ -44,7 +45,7 @@
 })();
 </script>
 </head>
-<body class="dw-lantern">
+<body>
 <a class="skip" href="#main">Skip to the page</a>
 <div class="dw-progress" aria-hidden="true"></div>
 <canvas class="dw-field" aria-hidden="true"></canvas>
@@ -79,12 +80,13 @@
 </header>
 
 <main id="main" tabindex="-1"><div id="app"></div></main>
-<noscript><div class="wrap section"><h1>MPN Detector</h1><p>A decision-support prototype that answers yes, no or insufficient evidence for suspected myeloproliferative neoplasms.</p><p>This page is drawn by a script. The same content as plain text is on the <a href="text.html">text version</a>.</p></div></noscript>
+<noscript><div class="wrap section"><h1>MPN Detector</h1><p>Three-answer decision support for suspected myeloproliferative neoplasms from public omics data.</p><p>This page is drawn by a script. The same content as plain text is on the <a href="text.html">text version</a>.</p></div></noscript>
 
 <footer class="dw-footer"><div class="wrap" id="dw-footer"></div></footer>
 
 <script src="assets/site.config.js"></script>
 <script src="assets/data.js"></script>
+<script src="assets/cases.js"></script>
 <script src="assets/motion.js"></script>
 <script src="assets/sound.js"></script>
 <script src="assets/transitions.js"></script>

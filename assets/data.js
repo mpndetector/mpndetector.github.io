@@ -1,66 +1,102 @@
-/* Project page content. Rendered by app.js; text.html is built from the same data (node scripts/build_text.js).
-   Anything illustrative says so. No real-patient results exist yet, and the page says that plainly. */
+/* Project page content (academic layout). Rendered by app.js; text.html is built from the same data (node scripts/build_text.js).
+   Real numbers come from the team's real-data run (mpn_tool README, 12 Dec 2026). Example cases (assets/cases.js) are synthetic and labelled. */
 window.DW_DATA = {
   name: 'MPN Detector',
-  tagline: 'A research prototype that reads one patient\'s lab data and answers yes, no or insufficient evidence for a myeloproliferative neoplasm.',
+  tagline: 'Three-answer decision support for suspected myeloproliferative neoplasms from public omics data.',
   hero: {
-    eyebrow: 'BIOT6900 capstone · Dhairya Bhatia and Arya Chilkuri',
+    venue: 'BIOT6900 Capstone · Northeastern University · December 2026',
     title: 'MPN Detector',
-    lede: 'We built a tool that looks at one patient\'s protein, RNA or DNA methylation data and gives a doctor one of three answers: yes, no, or insufficient evidence. The doctor decides what to do next. It is a research prototype, not for clinical use.',
-    actions: [{ label: 'Try the demo', href: 'demo/' }, { label: 'Read the abstract', href: '#abstract', ghost: true }],
-    visual: { caption: 'Illustrative only: random fake chances falling into the three answers, not patients.' }
+    subtitle: 'Three-Answer Decision Support for Suspected Myeloproliferative Neoplasms from Public Omics Data',
+    authors: [{ name: 'Dhairya Bhatia', aff: '1' }, { name: 'Arya Chilkuri', aff: '1' }],
+    affiliations: ['Northeastern University, Boston, MA'],
+    links: [{ label: 'Demo', href: 'demo/', icon: 'play' }, { label: 'BibTeX', href: '#bibtex', icon: 'quote' }, { label: 'Text version', href: 'text.html', icon: 'doc' }],
+    ring: 'LATE FUSION · CALIBRATED CHANCES · THREE ANSWERS · MISSING DATA · SUBTYPE VOTES · EXTERNAL VALIDATION · ',
+    teaserCaption: 'MPN Detector reads one data type at a time and gives a doctor one of three answers. A middle chance, disagreeing data types or too many missing features give insufficient evidence instead of a forced answer.'
   },
-  sections: [
-    { id: 'abstract', kind: 'abstract', eyebrow: 'Abstract', title: 'Abstract',
-      authors: 'Dhairya Bhatia and Arya Chilkuri · Northeastern University · BIOT6900 capstone, December 2026',
-      paragraphs: [
-        'Myeloproliferative neoplasms (MPNs) are chronic blood cancers whose diagnosis rests on blood counts, bone-marrow morphology and driver-mutation testing, and can remain uncertain. We present MPN Detector, a research prototype for decision support that reads one patient\'s molecular data and returns one of three answers: yes, no or insufficient evidence. Because the public cohorts available to us profile different people (platelet proteomics, bone-marrow stem-cell RNA-seq and blood DNA methylation), we use late fusion: one calibrated, L2-regularised logistic regression per data type separates MPN from healthy samples. Probabilities between 25% and 75%, disagreement between data types, or too many missing features give insufficient evidence instead of a forced answer. For patients called MPN, a random forest trained on MPN patients names the subtype (ET or PV) only when it receives at least 60% of the votes. Models are assessed with repeated stratified cross-validation, site splits, shuffled-label nulls and independent datasets from other laboratories; random forest, gradient boosted trees and PCA with k-nearest neighbours serve only as comparisons. An interactive demo, trained on synthetic data only, shows the full workflow. The tool is not intended for clinical use.'
-      ],
-      keywords: 'myeloproliferative neoplasms; clinical decision support; multi-omics; late fusion; selective prediction; logistic regression; random forest' },
-    { id: 'why', kind: 'text', eyebrow: 'Why', title: 'The question we wanted to answer',
-      paragraphs: [
-        'Myeloproliferative neoplasms (MPNs) are blood cancers where the bone marrow makes too many blood cells. The three classic types are essential thrombocythemia (ET), polycythemia vera (PV) and myelofibrosis (MF). They can be hard to tell apart from other causes of high blood counts.',
-        'We wanted to know whether public molecular data could support that decision, and how a tool should behave when the data is not good enough. Most classifiers always give an answer. We wanted one that can say "insufficient evidence" and mean it.'
-      ] },
-    { id: 'approach', kind: 'cards', eyebrow: 'Approach', title: 'What we built',
-      items: [
-        { tag: 'Design', title: 'One model per data type', text: 'Our three public datasets come from different people, so no patient has all three. Each data type gets its own model, and the answers are combined at the end. A missing data type is reported as not available, never guessed.' },
-        { tag: 'Step 1', title: 'Healthy or MPN: logistic regression', text: 'A strongly regularised logistic regression with calibrated chances. Few patients and thousands of features call for the simplest model, and one weight per feature lets a doctor check what drove the answer.' },
-        { tag: 'Rule', title: 'Three answers', text: 'A chance of 25% or less is no, 75% or more is yes, and anything between is insufficient evidence. Data types must agree for a combined answer.' },
-        { tag: 'Step 2', title: 'Which subtype: random forest', text: 'Only after a yes. A random forest trained on MPN patients names ET or PV when it gets at least 60% of the votes, otherwise "subtype unclear". RNA only, for now.' },
-        { tag: 'Check', title: 'Honest testing', text: 'Repeated 5-fold cross-validation with feature selection inside each fold, a split by site, a shuffled-label null and a fake-data leakage check. Random forest and boosted trees are kept only as a comparison.' },
-        { tag: 'Demo', title: 'A website and an API', text: 'The demo runs the same code on fake patients through a small web service. It never sees real patient data.' }
-      ] },
-    { id: 'figures', kind: 'figures', eyebrow: 'Diagrams', title: 'How it fits together',
-      items: [
-        { src: 'assets/figures/patient_flow.png', alt: 'Flow chart of one patient through the tool', caption: 'What happens to one patient: missing-data checks, step 1, the three-answer rule, combining data types and step 2.' },
-        { src: 'assets/figures/models.png', alt: 'Diagram of the logistic regression, random forest and boosted trees', caption: 'The two models in use, and gradient boosted trees as the appendix check.' },
-        { src: 'assets/figures/data_map.png', alt: 'Grid of sample counts per group in each dataset', caption: 'The data we have. No patient appears in more than one dataset.' },
-        { src: 'assets/figures/model_choice.png', alt: 'Three columns of reasons for each model', caption: 'Why these models.' },
-        { src: 'assets/figures/architecture.png', alt: 'Diagram of the code modules and the demo', caption: 'How the code fits together, and the demo side that only uses fake data.' }
-      ] },
-    { id: 'journey', kind: 'timeline', eyebrow: 'Journey', title: 'What we tried, in order',
-      items: [
-        { when: 'Start', title: 'Four public datasets', text: 'Platelet proteins, bone-marrow stem-cell RNA, blood DNA methylation and a single-cell set. The single-cell set studies progression to leukaemia, so it became background only.' },
-        { when: 'Dead end', title: 'The protein data had no per-sample table', text: 'The proteomics record holds raw files and a run summary, and the paper\'s supplement has group-level results only. The loader is written, but the largest dataset cannot run until the authors share the table.' },
-        { when: 'Dead end', title: 'A model could have learned the plate', text: 'In the protein set every ET sample sits on one plate and PV on another. A subtype model there would learn the plate, not the disease, so step 2 is off for proteins.' },
-        { when: 'Change', title: 'Three models became one', text: 'We first ran logistic regression, random forest and boosted trees side by side. We switched to one model per step with a reason for each, and kept the other two as an appendix check.' },
-        { when: 'Dead end', title: 'Too few subtypes on one array', text: 'The methylation set has 2 ET patients on its main array and its PV patients on an older array, so methylation answers step 1 only and MF waits for better data.' },
-        { when: 'Now', title: 'First real run done, write-up in progress', text: 'The pipeline has run on the real RNA and methylation data and been tested once on two outside datasets from other labs. We are checking and writing up those results before putting them here. The real data is never committed, and the demo still uses fake data only.' }
-      ] },
-    { id: 'results', kind: 'chart', eyebrow: 'Results', title: 'What we have measured so far',
-      intro: 'We have not put our real-data results on this page yet. What we can show today are the real sample counts in the public records, which shape every design choice above.',
-      chart: { title: 'Samples per dataset in the public records', summary: 'The protein set is the largest; the RNA and methylation sets are small.', unit: '',
-        rows: [{ label: 'Platelet proteins', value: 147 }, { label: 'Methylation, EPIC v2', value: 40 }, { label: 'Stem-cell RNA', value: 22 }, { label: 'Methylation, 450K', value: 12 }] },
-      after: 'On fake data with no real signal, the step 1 model scored an AUC near 0.57, close to the 0.5 of guessing. That fake-data check shows no test patient leaks into training; it says nothing about real patients.' },
-    { id: 'learned', kind: 'text', eyebrow: 'Learned', title: 'What we learned, and what is still wrong',
-      paragraphs: [
-        'Checking what a dataset really contains mattered more than any model choice. Two of our three datasets changed the design: one had no usable table, and one mixed disease groups with lab batches.',
-        'Saying "insufficient evidence" turns out to be a design decision at every level: for a middle chance, for disagreeing data types, for too many missing features, and for a subtype without a clear majority.',
-        'Still wrong or untested: the cohorts are small; nothing has been tested on an outside group; combining data types cannot be tested because no patient has all three; the cut-offs were not chosen inside a nested validation, so the numbers may be a little optimistic; and telling MPN from healthy is easier than the real question, MPN versus other causes of high counts.',
-        'Next: the real-data run, MF in step 2 when one platform has enough patients, and an image branch for bone-marrow pictures.'
-      ] }
+  abstract: 'Myeloproliferative neoplasms (MPNs) are chronic blood cancers whose diagnosis rests on blood counts, bone-marrow morphology and driver-mutation testing, and can remain uncertain. We present MPN Detector, a research prototype for decision support that reads one patient\'s molecular data and returns one of three answers: yes, no or insufficient evidence. Because the public cohorts available to us profile different people (platelet proteomics, bone-marrow stem-cell RNA-seq and blood DNA methylation), we use late fusion: one calibrated, L2-regularised logistic regression per data type separates MPN from healthy samples. Probabilities between 25% and 75%, disagreement between data types, or too many missing features give insufficient evidence instead of a forced answer. For patients called MPN, a random forest trained on MPN patients names the subtype (ET or PV) only when it receives at least 60% of the votes. Models are assessed with repeated stratified cross-validation, site splits, shuffled-label nulls and independent datasets from other laboratories; random forest, gradient boosted trees and PCA with k-nearest neighbours serve only as comparisons. An interactive demo, trained on synthetic data only, shows the full workflow. The tool is not intended for clinical use.',
+  keywords: 'myeloproliferative neoplasms · clinical decision support · multi-omics · late fusion · selective prediction',
+  tldr: [
+    { tag: 'Problem', title: 'No patient has all three data types', text: 'The public protein, RNA and methylation cohorts come from different people, and the largest has no per-sample table. One joint model is impossible.' },
+    { tag: 'Idea', title: 'One model per data type, three answers', text: 'Calibrated logistic regression per data type; 25% or less is no, 75% or more is yes, anything else is insufficient evidence. A random forest names ET or PV after a yes.' },
+    { tag: 'Result', title: 'Methylation held up; RNA did not', text: 'Methylation AUC 0.976 in cross-validation and 0.986 on an outside cohort. RNA AUC 0.876 in cross-validation but 0.406 on an outside cohort.' }
   ],
-  footer: { note: 'Student research prototype for BIOT6900 at Northeastern University. Not medical advice and not for clinical use. Static page: no trackers, no web fonts, no external requests.',
+  data: {
+    figure: { src: 'assets/figures/data_map.png', alt: 'Grid of sample counts per group in each public dataset', caption: 'Samples per group in each public dataset, from the GEO and PRIDE records before filtering. No patient appears in more than one dataset.' },
+    intro: 'We use five public datasets. Three train the models, two from other laboratories test them once, and none share patients:',
+    items: [
+      { name: 'Stem-cell RNA-seq (GSE111410)', text: '22 bone-marrow stem-cell samples: 10 ET, 5 PV, 7 healthy. 17,990 genes after a low-count filter. Used for step 1 and step 2.' },
+      { name: 'Blood DNA methylation (GSE277889)', text: 'EPIC v2 array: 10 healthy, 27 primary MF, 1 pre-MF, 2 ET, processed from raw IDAT files with SeSAMe; 10,000 most variable CpG sites. Used for step 1.' },
+      { name: 'Platelet proteomics (PXD046324)', text: '40 healthy, 63 ET, 44 PV from the run file names. No per-sample protein table is public, so it cannot run yet, and ET sits on a separate plate.' },
+      { name: 'External tests (GSE283710, GSE42042)', text: 'Bone-marrow CD34+ RNA from another lab (11 healthy, 9 ET, 6 PV) and blood methylation on the 27K array (4 healthy donors, 23 ET, 24 PV, 24 MF).' }
+    ],
+    note: 'We do not redistribute any data; only code, summary numbers and aggregate figures.'
+  },
+  method: {
+    figure: { src: 'assets/figures/patient_flow_paper.png', alt: 'Flow chart of one patient through missing-data checks, step 1, the decision rule, combination and step 2', caption: 'Path of one patient. Each available data type is checked for missing features, scored by the step 1 model and mapped to one of three answers. Answers are combined across data types, and a combined yes goes to the step 2 subtype model.' },
+    text: 'The MPN Detector pipeline treats each data type on its own (late fusion), because no patient has all three. Step 1 is a standardise → 200-feature F-test filter → L2 logistic regression (C = 0.05) → Platt calibration pipeline, refitted inside every training fold. Step 2 is a 500-tree random forest trained on MPN patients only. Missing data types are reported as not available, never imputed; up to 10% missing features are filled with training medians.',
+    models: { src: 'assets/figures/models.png', alt: 'Diagram of logistic regression, random forest and boosted trees', caption: 'Models in use (logistic regression for step 1, random forest for step 2) and gradient boosted trees, which appear only as an appendix comparison.' }
+  },
+  results: {
+    intro: 'Numbers from the real-data run (12 December 2026). AUC is the area under the ROC curve; mean ± SD over 5 repeats of stratified 5-fold cross-validation unless stated. The highlighted row is the model the tool uses.',
+    tabs: [
+      { id: 'internal', label: 'Internal CV', title: 'Step 1 · healthy vs MPN',
+        head: ['Data type', 'Model', 'Patients', 'AUC', 'Brier', 'Insufficient evidence', 'AUC, site split'],
+        rows: [
+          { cells: ['RNA', 'Logistic regression', '15 MPN / 7 healthy', '0.876 ± 0.030', '0.140', '66%', '0.762'], used: true },
+          { cells: ['RNA', 'Random forest', '', '0.859 ± 0.029', '0.148', '68%', '0.743'] },
+          { cells: ['RNA', 'Boosted trees', '', '0.840 ± 0.031', '0.149', '66%', '0.762'] },
+          { cells: ['Methylation', 'Logistic regression', '30 MPN / 10 healthy', '0.976 ± 0.001', '0.066', '38%', '0.967'], used: true },
+          { cells: ['Methylation', 'Random forest', '', '0.993 ± 0.004', '0.050', '21%', '0.990'] },
+          { cells: ['Methylation', 'Boosted trees', '', '0.987 ± 0.004', '0.053', '21%', '0.993'] }
+        ],
+        note: 'On methylation both tree models were flagged as clearly better (by more than one SD); the pre-specified model was not switched. The methylation site split holds out one slide at a time.' },
+      { id: 'external', label: 'External', title: 'Step 1 · tested once on another laboratory\'s data',
+        head: ['Data type', 'External dataset', 'Healthy vs MPN', 'AUC', 'Answered', 'Right when answered', 'Internal AUC, same features'],
+        rows: [
+          { cells: ['RNA', 'GSE283710, marrow CD34+', '11 vs 15', '0.406', '0 of 26', '—', '0.859'], used: true },
+          { cells: ['Methylation', 'GSE42042, blood donors', '4 vs 71', '0.986', '61 of 75', '61 of 61', '0.955'], used: true },
+          { cells: ['Methylation', 'GSE42042, marrow donors', '4 vs 71', '0.926', '61 of 75', '61 of 61', '0.955'] }
+        ],
+        note: 'Each model was retrained on the features both datasets share, then tested once.' },
+      { id: 'subtype', label: 'Step 2 subtype', title: 'Step 2 · ET vs PV on RNA (15 MPN patients: 10 ET, 5 PV)',
+        head: ['Model', 'Balanced accuracy', 'Chance', 'Subtype named (≥ 60%)', 'Right when named'],
+        rows: [
+          { cells: ['Random forest', '0.50 ± 0.08', '0.50', '53%', '63%'], used: true },
+          { cells: ['Boosted trees', '0.50 ± 0.03', '0.50', '91%', '66%'] },
+          { cells: ['PCA + k-nearest neighbours', '0.48 ± 0.05', '0.50', '73%', '70%'] }
+        ],
+        note: 'On the external RNA set (9 ET, 6 PV) the forest reached a balanced accuracy of 0.58 and named a subtype for 1 of 15 patients, correctly.' },
+      { id: 'checks', label: 'Checks', title: 'Sanity checks',
+        head: ['Check', 'RNA', 'Methylation'],
+        rows: [
+          { cells: ['Shuffled labels, logistic regression (expect ≈ 0.5)', '11 shuffles: 0.23 to 0.91, mean ≈ 0.57', '0.40, 0.49, 0.54'] },
+          { cells: ['Shuffled labels, random forest', '0.38 to 0.91 (5 shuffles)', '0.31 to 0.54 (5 shuffles)'] },
+          { cells: ['Shuffled subtypes, step 2 forest', '0.45 to 0.55 (5 shuffles)', 'step 2 off'] },
+          { cells: ['Age, healthy vs MPN', 'not given', 'median 61 vs 63.5, p = 0.11'] },
+          { cells: ['Sex, healthy vs MPN', 'not given', 'p = 0.45'] },
+          { cells: ['Slides', 'no batch given', '3 of 6 slides hold only MF patients'] }
+        ],
+        note: 'Reported as measured, including the checks that did not come out cleanly.' }
+    ],
+    figures: [
+      { src: 'assets/figures/real/internal_rna.png', alt: 'Confusion matrix, RNA, internal cross-validation', caption: 'RNA, cross-validated answers (22 patients).' },
+      { src: 'assets/figures/real/internal_methylation.png', alt: 'Confusion matrix, methylation, internal cross-validation', caption: 'Methylation, cross-validated answers (40 patients).' },
+      { src: 'assets/figures/real/external_rna.png', alt: 'Confusion matrix, RNA, external dataset', caption: 'RNA, external dataset GSE283710 (26 patients).' },
+      { src: 'assets/figures/real/external_methylation.png', alt: 'Confusion matrix, methylation, external dataset', caption: 'Methylation, external dataset GSE42042 (75 patients).' }
+    ]
+  },
+  examples: {
+    intro: 'Example cases run through the real pipeline code. These are synthetic patients from the demo data, not real people; they show how each rule behaves. Each card compares the model in use with the appendix model.'
+  },
+  limitations: [
+    'Small cohorts: 22 RNA and 40 methylation patients for training.',
+    'Combining data types is untested on real patients, because no patient has more than one data type.',
+    'RNA did not transfer to an outside laboratory (external AUC 0.406).',
+    'The cut-offs and settings were not chosen inside a nested validation, so internal numbers may be slightly optimistic.',
+    'MPN versus healthy is easier than the real clinical question, MPN versus other causes of high blood counts.',
+    'Proteomics could not be run, and step 2 covers ET and PV only.'
+  ],
+  bibtex: '@misc{bhatia2026mpndetector,\n  title  = {MPN Detector: Three-Answer Decision Support for Suspected\n            Myeloproliferative Neoplasms from Public Omics Data},\n  author = {Bhatia, Dhairya and Chilkuri, Arya},\n  year   = {2026},\n  note   = {BIOT6900 capstone project, Northeastern University},\n  url    = {https://mpndetector.github.io/}\n}',
+  footer: { note: 'Student research prototype. Not medical advice and not for clinical use. Static page: no trackers, no web fonts, no external requests.',
     links: [{ label: 'Demo', href: 'demo/' }, { label: 'Text version', href: 'text.html' }] }
 };

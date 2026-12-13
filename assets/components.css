@@ -58,20 +58,3 @@ html.fx .dw-toast { animation: dw-toast var(--dur-base) var(--ease-standard); }
 
 .dw-footer { border-top: 1px solid var(--line); padding-block: var(--space-6); color: var(--muted); position: relative; z-index: var(--z-content); }
 .dw-footer a { color: var(--muted); }
-
-/* MPN project page: hero bar and diagram gallery */
-.mpn-hero-vis { margin: var(--space-6) 0 0; background: var(--surface); border: var(--border); border-radius: var(--radius-m); padding: var(--space-4); }
-.mpn-hero-vis canvas { display: block; width: 100%; height: auto; }
-.mpn-hero-vis figcaption { margin-top: var(--space-2); font-size: var(--step--1); }
-.mpn-figs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); gap: var(--space-5); margin-top: var(--space-5); }
-.mpn-fig { margin: 0; background: var(--surface); border: var(--border); border-radius: var(--radius-m); padding: var(--space-3); }
-.mpn-fig.wide { grid-column: 1 / -1; }
-.mpn-fig a { display: block; background: #fff; border-radius: var(--radius-s); padding: var(--space-2); }
-.mpn-fig img { display: block; width: 100%; height: auto; }
-.mpn-fig.wide img { max-width: 46rem; margin: 0 auto; }
-.mpn-fig figcaption { margin-top: var(--space-2); color: var(--muted); font-size: var(--step--1); }
-.mpn-abstract { max-width: 50rem; border-left: 3px solid var(--accent); padding: var(--space-2) 0 var(--space-2) var(--space-5); }
-.mpn-abstract p { text-align: justify; hyphens: auto; line-height: 1.7; }
-.mpn-abstract .mpn-authors { color: var(--muted); font-style: italic; text-align: left; font-size: var(--step--1); }
-.mpn-abstract .mpn-keywords { color: var(--muted); font-size: var(--step--1); text-align: left; }
-#abstract.section { padding-top: var(--space-6); }

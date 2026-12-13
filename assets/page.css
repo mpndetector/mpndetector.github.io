@@ -1,0 +1,125 @@
+/* Academic project page layout (centered titles with a gradient underline, figure cards, tabbed results table,
+   example-case carousel, BibTeX block, back-to-top button). Colours come from tokens.css roles only. */
+.ap-wrap { width: min(100% - 2 * var(--gutter), 60rem); margin-inline: auto; }
+.ap-hero { text-align: center; padding: var(--space-8) 0 var(--space-6); position: relative; z-index: var(--z-content); }
+.ap-venue { color: var(--accent); font-weight: 600; letter-spacing: .04em; font-size: var(--step--1); margin: 0 0 var(--space-4); }
+.ap-h1 { font: 700 clamp(1.7rem, 1.2rem + 2.2vw, 2.9rem)/1.18 var(--font-display); letter-spacing: -.015em; margin: 0 auto var(--space-5); max-width: 22ch; text-wrap: balance; }
+.ap-name { color: var(--accent); }
+.ap-authors { font-size: var(--step-1); margin: 0 0 var(--space-1); }
+.ap-authors span { color: var(--accent); font-weight: 500; }
+.ap-authors sup, .ap-aff sup { font-size: .65em; margin-left: 1px; }
+.ap-aff { color: var(--muted); margin: 0 0 var(--space-5); }
+.ap-links { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3); }
+.ap-pill { display: inline-flex; align-items: center; gap: .5em; min-height: 44px; padding: 0 1.25rem; border-radius: var(--radius-pill);
+  background: var(--ink); color: var(--bg); text-decoration: none; font-weight: 600; transition: transform var(--dur-fast) var(--ease-standard), opacity var(--dur-fast); }
+.ap-pill svg { width: 1.1em; height: 1.1em; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
+.ap-pill svg path[d^="M8 5.5"] { fill: currentColor; stroke: none; }
+.ap-pill:hover { opacity: .88; }
+.ap-pill:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+
+/* teaser: keyword ring rotating around the live bar */
+.ap-teaser { margin: var(--space-7) auto 0; max-width: 46rem; }
+.ap-ring { position: relative; width: min(100%, 32rem); aspect-ratio: 1; margin: 0 auto; border-radius: 50%; }
+.ap-ring-text { position: absolute; inset: 0; width: 100%; height: 100%; fill: var(--accent-2); font: 600 14px/1 var(--font-body); }
+html.fx .ap-ring-text { animation: ap-spin 60s linear infinite; }
+@keyframes ap-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { html .ap-ring-text { animation: none; } }
+.ap-ring-core { position: absolute; inset: 12%; display: grid; place-content: center; border-radius: 50%; background: var(--surface); border: 1px solid var(--line); padding: 3%; }
+.ap-ring-core canvas { width: 100%; height: auto; display: block; }
+.ap-illus { margin: 0; color: var(--muted); font-size: .75rem; text-align: center; }
+.ap-teaser figcaption { color: var(--muted); margin-top: var(--space-5); line-height: 1.7; }
+
+/* sections */
+.ap-section { padding: var(--space-7) 0; position: relative; z-index: var(--z-content); }
+.ap-section:nth-of-type(even) { background: var(--surface); border-block: 1px solid var(--line); }
+.ap-title { text-align: center; font: 700 var(--step-3)/1.15 var(--font-display); letter-spacing: -.015em; margin: 0 0 var(--space-6); }
+.ap-title::after { content: ""; display: block; width: 3.5rem; height: 4px; border-radius: 2px; margin: var(--space-3) auto 0;
+  background: linear-gradient(90deg, #d17bc4, var(--accent-2) 55%, #e0525f); }
+.ap-abstract, .ap-body { text-align: justify; hyphens: auto; line-height: 1.8; margin: 0 0 var(--space-4); }
+.ap-lead { text-align: center; line-height: 1.8; max-width: 52rem; margin: var(--space-4) auto var(--space-5); }
+.ap-keywords, .ap-note { color: var(--muted); font-size: var(--step--1); }
+.ap-note { text-align: center; }
+.ap-list { line-height: 1.8; padding-left: 1.2em; margin: 0 0 var(--space-4); }
+.ap-list li { margin-bottom: var(--space-2); }
+.ap-sub { text-align: center; font: 600 var(--step-1)/1.3 var(--font-display); margin: var(--space-7) 0 var(--space-4); }
+
+/* TL;DR cards */
+.ap-tldr { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: var(--space-4); margin-top: var(--space-6); }
+.ap-card { background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius-m); padding: var(--space-5); box-shadow: var(--shadow-1); }
+.ap-card h3 { font-size: var(--step-0); margin: var(--space-3) 0 var(--space-2); }
+.ap-card p { margin: 0; color: var(--muted); line-height: 1.65; }
+.ap-tag { display: inline-block; font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); background: var(--accent-soft); border-radius: var(--radius-s); padding: .3em .6em; }
+.ap-tag.strong { background: var(--accent); color: var(--accent-ink); }
+
+/* figures: white mat so the diagrams read in both themes */
+.ap-fig { margin: 0 0 var(--space-5); }
+.ap-fig-img { display: block; background: #fff; border: 1px solid var(--line); border-radius: var(--radius-m); padding: var(--space-3); box-shadow: var(--shadow-1); }
+.ap-fig img { display: block; width: 100%; height: auto; }
+.ap-fig.flow .ap-fig-img { max-width: 38rem; margin: 0 auto; }
+.ap-fig figcaption { color: var(--muted); font-size: var(--step--1); text-align: center; margin-top: var(--space-3); line-height: 1.6; }
+.ap-grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: var(--space-4); }
+
+/* results: segmented switch + table */
+.ap-switch-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-3); margin-bottom: var(--space-4); }
+.ap-switch-label { font: 600 var(--step-1)/1 var(--font-display); }
+.ap-switch { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; background: var(--surface-2); border-radius: var(--radius-pill); }
+.ap-switch button { min-height: 44px; padding: 0 1.1rem; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--muted); font: 600 var(--step--1)/1 var(--font-body); cursor: pointer; }
+.ap-switch button[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); box-shadow: var(--shadow-1); }
+.ap-switch button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.ap-panel-title { text-align: center; font-size: var(--step-0); color: var(--muted); font-weight: 600; margin: 0 0 var(--space-3); }
+.ap-table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius-m); background: var(--bg); }
+.ap-table { width: 100%; border-collapse: collapse; font-size: var(--step--1); font-variant-numeric: tabular-nums; }
+.ap-table th, .ap-table td { padding: .8rem 1rem; text-align: center; border-bottom: 1px solid var(--line); }
+.ap-table thead th { background: var(--surface-2); font-weight: 700; border-bottom-width: 2px; }
+.ap-table tbody th { text-align: left; font-weight: 500; }
+.ap-table td:nth-child(2) { text-align: left; }
+.ap-table tbody tr:last-child > * { border-bottom: 0; }
+.ap-table tr.used > * { background: var(--used); font-weight: 700; }
+.ap-panel .ap-note { margin-top: var(--space-3); }
+
+/* example-case carousel */
+.ap-case { background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius-l); padding: var(--space-6); box-shadow: var(--shadow-2); }
+.ap-scene { margin: var(--space-4) 0; padding: var(--space-3) var(--space-4); background: var(--surface); border-left: 4px solid var(--line); border-radius: var(--radius-s); line-height: 1.6; }
+.ap-truth { display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-4); background: var(--accent-soft); border-left: 4px solid var(--accent); border-radius: var(--radius-s); margin-bottom: var(--space-4); }
+.ap-truth span { font-weight: 700; font-size: var(--step--1); }
+.ap-truth b { font-size: var(--step-1); font-weight: 500; }
+.ap-models { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: var(--space-4); }
+.ap-model { border: 1px solid var(--line); border-radius: var(--radius-m); padding: var(--space-4); background: var(--surface); }
+.ap-model h4 { margin: 0 0 var(--space-3); padding-bottom: var(--space-2); color: var(--accent); border-bottom: 2px solid var(--accent); font-size: var(--step-0); }
+.ap-out { display: flex; justify-content: space-between; gap: var(--space-3); padding: var(--space-3); background: var(--bg); border-radius: var(--radius-s); margin-bottom: var(--space-2); }
+.ap-out-k { font-weight: 600; font-size: var(--step--1); }
+.ap-out-v { text-align: right; font-size: var(--step--1); }
+.ap-out-v.muted { color: var(--muted); font-style: italic; }
+.ap-out.final { background: var(--surface-2); }
+.ans { font-weight: 700; }
+.ans.yes { color: var(--danger); }
+.ans.no { color: var(--accent); }
+.ans.mid { color: var(--muted); }
+.ap-votes { display: grid; gap: var(--space-1); margin-top: var(--space-2); }
+.ap-vote { display: grid; grid-template-columns: 2.5rem 1fr 3rem; align-items: center; gap: var(--space-2); font-size: var(--step--1); }
+.ap-vote i { display: block; height: 8px; border-radius: 4px; background: var(--surface-2); position: relative; overflow: hidden; }
+.ap-vote i::after { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--w); background: var(--ok); border-radius: 4px; }
+.ap-case-nav { display: flex; align-items: center; justify-content: space-between; margin-top: var(--space-4); }
+.ap-count { font-weight: 600; font-variant-numeric: tabular-nums; }
+.ap-btn { min-height: 44px; padding: 0 1.25rem; border-radius: var(--radius-m); border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); font: 600 var(--step--1)/1 var(--font-body); cursor: pointer; }
+.ap-btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.ap-btn:disabled { opacity: .45; cursor: default; }
+.ap-btn:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.ap-btn.small { min-height: 36px; padding: 0 .9rem; }
+
+/* BibTeX */
+.ap-bib { position: relative; background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius-m); }
+.ap-bib pre { margin: 0; padding: var(--space-5); overflow-x: auto; font: .85rem/1.6 var(--font-mono); }
+.ap-bib .ap-btn { position: absolute; top: var(--space-3); right: var(--space-3); }
+
+/* back to top */
+.ap-top { position: fixed; right: 1.5rem; bottom: 1.5rem; width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: var(--accent-ink);
+  box-shadow: var(--shadow-2); z-index: var(--z-controls); opacity: 0; transform: translateY(12px); pointer-events: none; transition: opacity var(--dur-base), transform var(--dur-base) var(--ease-standard); }
+.ap-top.on { opacity: 1; transform: none; pointer-events: auto; }
+.ap-top svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.ap-top:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.dw-footer .wrap { text-align: center; }
+.ap-hero p, .ap-section p { max-width: none; }
+.ap-lead { max-width: 52rem; }
+.ap-card h3 { text-wrap: balance; }
+.dw-footer p { max-width: none; }

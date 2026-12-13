@@ -81,3 +81,9 @@ Signature ideas for this theme: Mesh or curve that responds to the pointer; Resu
 - New transition or cue: see the skill's `references/recipes.md`; add it to the kit file, extend `tests/site.test.js` only if it has real logic.
 - Tokens: change `assets/tokens.css`; never hard-code a colour in a component.
 - After any change: `npm test` (or `node tests/site.test.js`), look at a screenshot, log the change in DESIGN.md.
+
+## Academic layout (13 Dec 2026)
+- Restyled as an academic project page after a reference project page the team liked: white page, centered section titles with a pink-to-red gradient underline, pill link buttons, figure cards on a white mat (so diagrams read in dark mode), a segmented switch over the results tables, an example-case carousel, BibTeX with copy, and a back-to-top button. Styles in `assets/page.css`; colours stay as token roles in `tokens.css` (light and dark both designed).
+- Teaser: a ring of keywords rotates slowly (60 s, only with motion on) around the live three-answer bar.
+- Real numbers are copied from the team's real-data run (mpn_tool README, 12 Dec 2026). Example cases are synthetic, generated with the real pipeline code, and labelled on the page.
+- Ambient particles off; reading comes first.
