@@ -21,7 +21,7 @@ window.DW_DATA = {
     { tag: 'Result', title: 'Methylation transfers to an outside lab', text: 'Methylation reached AUC 0.976 in cross-validation and 0.986 on an independent cohort, where every answer it committed to was right (61 of 61).' }
   ],
   data: {
-    figure: { dom: 'dataMap', png: 'assets/figures/data_map.png', caption: 'Samples per group in each public dataset, from the GEO and PRIDE records before filtering. No patient appears in more than one dataset.' },
+    figure: { dom: 'dataMap', png: 'assets/figures/data_map.png?v=2', caption: 'Samples per group in each public dataset, from the GEO and PRIDE records before filtering. No patient appears in more than one dataset.' },
     map: {
       title: 'Samples per group in each public dataset',
       cols: ['healthy', 'ET', 'PV', 'MF', 'other MF'],
@@ -46,9 +46,9 @@ window.DW_DATA = {
     note: 'We do not redistribute any data; only code, summary numbers and aggregate figures.'
   },
   method: {
-    figure: { dom: 'flow', png: 'assets/figures/patient_flow.png', caption: 'Path of one patient. Each available data type is checked for missing features, scored by the step 1 model and mapped to one of three answers. Answers are combined across data types, and a combined yes goes to the step 2 subtype model.' },
+    figure: { dom: 'flow', png: 'assets/figures/patient_flow.png?v=2', caption: 'Path of one patient. Each available data type is checked for missing features, scored by the step 1 model and mapped to one of three answers. Answers are combined across data types, and a combined yes goes to the step 2 subtype model.' },
     text: 'The MPN Detector pipeline treats each data type on its own (late fusion), because no patient has all three. Step 1 is a standardise → 200-feature F-test filter → L2 logistic regression (C = 0.05) → Platt calibration pipeline, refitted inside every training fold. Step 2 is a 500-tree random forest trained on MPN patients only. Missing data types are reported as not available, never imputed; up to 10% missing features are filled with training medians.',
-    models: { dom: 'models', png: 'assets/figures/models.png', caption: 'Models in use (logistic regression for step 1, random forest for step 2) and gradient boosted trees, which appear only as an appendix comparison. Weights and votes are illustrative.' },
+    models: { dom: 'models', png: 'assets/figures/models.png?v=2', caption: 'Models in use (logistic regression for step 1, random forest for step 2) and gradient boosted trees, which appear only as an appendix comparison. Weights and votes are illustrative.' },
     modelsData: {
       pipeline: [{ t: 'One patient,\none data type' }, { t: 'Scale\nfeatures' }, { t: 'Keep top 200 features\n(F-test, training only)' }, { t: 'Logistic\nregression', key: true }, { t: 'Calibrate\n(Platt scaling)' }, { t: 'Chance\nof MPN' }],
       features: [['protein A', '+0.8'], ['gene B', '−0.5'], ['CpG site C', '+0.3'], ['… 200 features', '']],
