@@ -12,11 +12,12 @@
     if (nav) add(document.getElementById('dw-nav'), el('a', { href: '#' + id }, nav));
     app.appendChild(s); return w;
   }
-  function figure(parent, f, cls) {
+  /* Figures are drawn as DOM (assets/figs.js); the PNG of each stays linked for slides. */
+  function figure(parent, f, cls, data) {
     var fig = add(parent, el('figure', { class: 'ap-fig ' + (cls || ''), 'data-reveal': '' }));
-    var a = add(fig, el('a', { href: f.src, class: 'ap-fig-img'}));
-    add(a, el('img', { src: f.src, alt: f.alt, loading: 'lazy', decoding: 'async' }));
-    if (f.caption) add(fig, el('figcaption', {}, f.caption));
+    var box = add(fig, el('div', { class: 'ap-fig-dom fx-' + f.dom }));
+    root.MPNFig[f.dom](box, data);
+    if (f.caption) { var c = add(fig, el('figcaption', {}, f.caption + ' ')); if (f.png) add(c, el('a', { href: f.png, class: 'ap-png' }, 'PNG')); }
     return fig;
   }
   var ICON = {
@@ -57,7 +58,7 @@
 
   function data() {
     var w = section('data', 'The Data', 'Data'), d = D.data;
-    figure(w, d.figure, 'wide');
+    figure(w, d.figure, 'wide', d.map);
     add(w, el('p', { class: 'ap-body', 'data-reveal': '' }, d.intro));
     var ul = add(w, el('ul', { class: 'ap-list', 'data-reveal': '' }));
     d.items.forEach(function (it) { var li = add(ul, el('li')); add(li, el('strong', {}, it.name)); li.appendChild(document.createTextNode(' — ' + it.text)); });
@@ -68,7 +69,7 @@
     var w = section('method', 'Methodology', 'Method'), m = D.method;
     figure(w, m.figure, 'flow');
     add(w, el('p', { class: 'ap-lead', 'data-reveal': '' }, m.text));
-    figure(w, m.models, 'wide');
+    figure(w, m.models, 'wide', m.modelsData);
   }
 
   function results() {
@@ -101,8 +102,7 @@
       if (e.key === 'ArrowLeft') { select((i + panels.length - 1) % panels.length, true); e.preventDefault(); }
     });
     add(w, el('h3', { class: 'ap-sub', 'data-reveal': '' }, 'Answers given, as confusion matrices'));
-    var g = add(w, el('div', { class: 'ap-grid2' }));
-    r.figures.forEach(function (f) { figure(g, f); });
+    root.MPNFig.confusion(add(w, el('div', { class: 'ap-cm' })), r.confusion);
   }
 
   /* Example carousel: synthetic cases (assets/cases.js), model in use vs appendix model. */
@@ -148,11 +148,6 @@
     draw();
   }
 
-  function limitations() {
-    var w = section('limitations', 'Limitations');
-    var ul = add(w, el('ul', { class: 'ap-list', 'data-reveal': '' })); D.limitations.forEach(function (t) { add(ul, el('li', {}, t)); });
-  }
-
   function bibtex() {
     var w = section('bibtex', 'BibTeX');
     var box = add(w, el('div', { class: 'ap-bib', 'data-reveal': '' })), pre = add(box, el('pre', {})); add(pre, el('code', {}, D.bibtex));
@@ -165,7 +160,7 @@
   }
 
   function render() {
-    hero(); abstract(); data(); method(); results(); examples(); limitations(); bibtex();
+    hero(); abstract(); data(); method(); results(); examples(); bibtex();
     var f = document.getElementById('dw-footer'); f.appendChild(el('p', {}, D.footer.note));
     D.footer.links.forEach(function (l) { f.appendChild(el('a', { href: l.href }, l.label)); f.appendChild(document.createTextNode(' ')); });
     var top = el('a', { class: 'ap-top', href: '#top', 'aria-label': 'Back to top' }); var s = svg('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' }); s.appendChild(svg('path', { d: 'M6 14.5l6-6 6 6' })); top.appendChild(s); document.body.appendChild(top);

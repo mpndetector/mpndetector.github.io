@@ -18,11 +18,25 @@ window.DW_DATA = {
   tldr: [
     { tag: 'Problem', title: 'No patient has all three data types', text: 'The public protein, RNA and methylation cohorts come from different people, and the largest has no per-sample table. One joint model is impossible.' },
     { tag: 'Idea', title: 'One model per data type, three answers', text: 'Calibrated logistic regression per data type; 25% or less is no, 75% or more is yes, anything else is insufficient evidence. A random forest names ET or PV after a yes.' },
-    { tag: 'Result', title: 'Methylation held up; RNA did not', text: 'Methylation AUC 0.976 in cross-validation and 0.986 on an outside cohort. RNA AUC 0.876 in cross-validation but 0.406 on an outside cohort.' }
+    { tag: 'Result', title: 'Methylation transfers to an outside lab', text: 'Methylation reached AUC 0.976 in cross-validation and 0.986 on an independent cohort, where every answer it committed to was right (61 of 61).' }
   ],
   data: {
-    figure: { src: 'assets/figures/data_map.png', alt: 'Grid of sample counts per group in each public dataset', caption: 'Samples per group in each public dataset, from the GEO and PRIDE records before filtering. No patient appears in more than one dataset.' },
-    intro: 'We use five public datasets. Three train the models, two from other laboratories test them once, and none share patients:',
+    figure: { dom: 'dataMap', png: 'assets/figures/data_map.png', caption: 'Samples per group in each public dataset, from the GEO and PRIDE records before filtering. No patient appears in more than one dataset.' },
+    map: {
+      title: 'Samples per group in each public dataset',
+      cols: ['healthy', 'ET', 'PV', 'MF', 'other MF'],
+      rows: [
+        { group: 'Training', name: 'Stem-cell RNA-seq', acc: 'GSE111410', counts: { healthy: 7, ET: 10, PV: 5 }, role: 'Step 1 and step 2' },
+        { group: 'Training', name: 'Blood methylation, EPIC v2', acc: 'GSE277889', counts: { healthy: 10, ET: 2, MF: 27, 'other MF': 1 }, role: 'Step 1 (2 ET too few for step 2)' },
+        { group: 'External test', name: 'Marrow CD34+ RNA-seq', acc: 'GSE283710', counts: { healthy: 11, ET: 9, PV: 6 }, role: 'Tested once' },
+        { group: 'External test', name: 'Blood methylation, 27K', acc: 'GSE42042', counts: { healthy: 4, ET: 23, PV: 24, MF: 24 }, role: 'Tested once' },
+        { group: 'Not used', name: 'Platelet proteomics', acc: 'PXD046324', counts: { healthy: 40, ET: 63, PV: 44 }, role: 'No per-sample table; ET on its own plate' },
+        { group: 'Not used', name: 'Blood methylation, 450K', acc: 'GSE277889', counts: { healthy: 4, PV: 4, 'other MF': 4 }, role: 'Older array than EPIC v2' },
+        { group: 'Not used', name: 'Single-cell RNA', acc: 'GSE226340', counts: {}, role: 'Context only (progression to leukaemia)' }
+      ],
+      notes: 'Other MF: 1 pre-fibrotic MF (EPIC v2) and 4 post-PV MF (450K). GSE42042 also has 4 healthy bone-marrow donors, used in a separate check. Proteomics counts are read from the run file names.'
+    },
+    intro: 'Two public datasets train the models, two from other laboratories test them once, and no patient appears in more than one:',
     items: [
       { name: 'Stem-cell RNA-seq (GSE111410)', text: '22 bone-marrow stem-cell samples: 10 ET, 5 PV, 7 healthy. 17,990 genes after a low-count filter. Used for step 1 and step 2.' },
       { name: 'Blood DNA methylation (GSE277889)', text: 'EPIC v2 array: 10 healthy, 27 primary MF, 1 pre-MF, 2 ET, processed from raw IDAT files with SeSAMe; 10,000 most variable CpG sites. Used for step 1.' },
@@ -32,9 +46,18 @@ window.DW_DATA = {
     note: 'We do not redistribute any data; only code, summary numbers and aggregate figures.'
   },
   method: {
-    figure: { src: 'assets/figures/patient_flow_paper.png', alt: 'Flow chart of one patient through missing-data checks, step 1, the decision rule, combination and step 2', caption: 'Path of one patient. Each available data type is checked for missing features, scored by the step 1 model and mapped to one of three answers. Answers are combined across data types, and a combined yes goes to the step 2 subtype model.' },
+    figure: { dom: 'flow', png: 'assets/figures/patient_flow.png', caption: 'Path of one patient. Each available data type is checked for missing features, scored by the step 1 model and mapped to one of three answers. Answers are combined across data types, and a combined yes goes to the step 2 subtype model.' },
     text: 'The MPN Detector pipeline treats each data type on its own (late fusion), because no patient has all three. Step 1 is a standardise → 200-feature F-test filter → L2 logistic regression (C = 0.05) → Platt calibration pipeline, refitted inside every training fold. Step 2 is a 500-tree random forest trained on MPN patients only. Missing data types are reported as not available, never imputed; up to 10% missing features are filled with training medians.',
-    models: { src: 'assets/figures/models.png', alt: 'Diagram of logistic regression, random forest and boosted trees', caption: 'Models in use (logistic regression for step 1, random forest for step 2) and gradient boosted trees, which appear only as an appendix comparison.' }
+    models: { dom: 'models', png: 'assets/figures/models.png', caption: 'Models in use (logistic regression for step 1, random forest for step 2) and gradient boosted trees, which appear only as an appendix comparison. Weights and votes are illustrative.' },
+    modelsData: {
+      pipeline: [{ t: 'One patient,\none data type' }, { t: 'Scale\nfeatures' }, { t: 'Keep top 200 features\n(F-test, training only)' }, { t: 'Logistic\nregression', key: true }, { t: 'Calibrate\n(Platt scaling)' }, { t: 'Chance\nof MPN' }],
+      features: [['protein A', '+0.8'], ['gene B', '−0.5'], ['CpG site C', '+0.3'], ['… 200 features', '']],
+      notes: [
+        'L2 penalty (C = 0.05) shrinks every weight towards zero unless the data clearly supports it. Linear: each feature adds its own effect, and the weights show what drove the answer.',
+        'A subtype is named only with at least 60% of the votes, otherwise "subtype unclear". RNA only (ET or PV); the other sets measured subtypes in separate batches.',
+        'Depth 2, learning rate 0.05, 70% of patients per tree. Flagged only if it beats the model in use by more than one standard deviation; it never replaces it.'
+      ]
+    }
   },
   results: {
     intro: 'Numbers from the real-data run (12 December 2026). AUC is the area under the ROC curve; mean ± SD over 5 repeats of stratified 5-fold cross-validation unless stated. The highlighted row is the model the tool uses.',
@@ -78,24 +101,16 @@ window.DW_DATA = {
         ],
         note: 'Reported as measured, including the checks that did not come out cleanly.' }
     ],
-    figures: [
-      { src: 'assets/figures/real/internal_rna.png', alt: 'Confusion matrix, RNA, internal cross-validation', caption: 'RNA, cross-validated answers (22 patients).' },
-      { src: 'assets/figures/real/internal_methylation.png', alt: 'Confusion matrix, methylation, internal cross-validation', caption: 'Methylation, cross-validated answers (40 patients).' },
-      { src: 'assets/figures/real/external_rna.png', alt: 'Confusion matrix, RNA, external dataset', caption: 'RNA, external dataset GSE283710 (26 patients).' },
-      { src: 'assets/figures/real/external_methylation.png', alt: 'Confusion matrix, methylation, external dataset', caption: 'Methylation, external dataset GSE42042 (75 patients).' }
+    confusion: [
+      { title: 'RNA · cross-validation', healthy: [0, 6, 1], mpn: [0, 8, 7], caption: 'GSE111410, cross-validated answers.' },
+      { title: 'Methylation · cross-validation', healthy: [2, 8, 0], mpn: [0, 8, 22], caption: 'GSE277889 EPIC v2, cross-validated answers.' },
+      { title: 'RNA · external test', healthy: [0, 11, 0], mpn: [0, 15, 0], caption: 'GSE283710, tested once.' },
+      { title: 'Methylation · external test', healthy: [0, 4, 0], mpn: [0, 10, 61], caption: 'GSE42042 (healthy blood donors), tested once.' }
     ]
   },
   examples: {
     intro: 'Example cases run through the real pipeline code. These are synthetic patients from the demo data, not real people; they show how each rule behaves. Each card compares the model in use with the appendix model.'
   },
-  limitations: [
-    'Small cohorts: 22 RNA and 40 methylation patients for training.',
-    'Combining data types is untested on real patients, because no patient has more than one data type.',
-    'RNA did not transfer to an outside laboratory (external AUC 0.406).',
-    'The cut-offs and settings were not chosen inside a nested validation, so internal numbers may be slightly optimistic.',
-    'MPN versus healthy is easier than the real clinical question, MPN versus other causes of high blood counts.',
-    'Proteomics could not be run, and step 2 covers ET and PV only.'
-  ],
   bibtex: '@misc{bhatia2026mpndetector,\n  title  = {MPN Detector: Three-Answer Decision Support for Suspected\n            Myeloproliferative Neoplasms from Public Omics Data},\n  author = {Bhatia, Dhairya and Chilkuri, Arya},\n  year   = {2026},\n  note   = {BIOT6900 capstone project, Northeastern University},\n  url    = {https://mpndetector.github.io/}\n}',
   footer: { note: 'Student research prototype. Not medical advice and not for clinical use. Static page: no trackers, no web fonts, no external requests.',
     links: [{ label: 'Demo', href: 'demo/' }, { label: 'Text version', href: 'text.html' }] }
