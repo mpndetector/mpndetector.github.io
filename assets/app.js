@@ -6,7 +6,7 @@
   function sectionHead(s) {
     var f = document.createDocumentFragment();
     if (s.eyebrow) f.appendChild(el('p', { class: 'eyebrow' }, s.eyebrow));
-    f.appendChild(el('h2', {}, s.title));
+    if (s.kind !== 'abstract') f.appendChild(el('h2', {}, s.title));
     if (s.intro) f.appendChild(el('p', { class: 'muted' }, s.intro));
     return f;
   }
@@ -29,6 +29,13 @@
       box.appendChild(list);
       s.tabs.forEach(function (t) { var p = el('div', { role: 'tabpanel', id: 'panel-' + t.id, 'aria-labelledby': 'tab-' + t.id, tabindex: '0' }); p.appendChild(el('p', {}, t.text)); box.appendChild(p); });
       w.appendChild(box); DW.ui.tabs(box);
+    },
+    abstract: function (s, w) {
+      var box = el('div', { class: 'mpn-abstract', 'data-reveal': '' });
+      if (s.authors) box.appendChild(el('p', { class: 'mpn-authors' }, s.authors));
+      (s.paragraphs || []).forEach(function (p) { box.appendChild(el('p', {}, p)); });
+      if (s.keywords) { var k = el('p', { class: 'mpn-keywords' }); k.appendChild(el('strong', {}, 'Keywords: ')); k.appendChild(document.createTextNode(s.keywords)); box.appendChild(k); }
+      w.appendChild(box);
     },
     text: function (s, w) { (s.paragraphs || []).forEach(function (p) { w.appendChild(el('p', {}, p)); }); }
   };

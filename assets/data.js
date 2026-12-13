@@ -7,10 +7,16 @@ window.DW_DATA = {
     eyebrow: 'BIOT6900 capstone · Dhairya Bhatia and Arya Chilkuri',
     title: 'MPN Detector',
     lede: 'We built a tool that looks at one patient\'s protein, RNA or DNA methylation data and gives a doctor one of three answers: yes, no, or insufficient evidence. The doctor decides what to do next. It is a research prototype, not for clinical use.',
-    actions: [{ label: 'Try the demo', href: 'demo/' }, { label: 'Read how it works', href: '#why', ghost: true }],
+    actions: [{ label: 'Try the demo', href: 'demo/' }, { label: 'Read the abstract', href: '#abstract', ghost: true }],
     visual: { caption: 'Illustrative only: random fake chances falling into the three answers, not patients.' }
   },
   sections: [
+    { id: 'abstract', kind: 'abstract', eyebrow: 'Abstract', title: 'Abstract',
+      authors: 'Dhairya Bhatia and Arya Chilkuri · Northeastern University · BIOT6900 capstone, December 2026',
+      paragraphs: [
+        'Myeloproliferative neoplasms (MPNs) are chronic blood cancers whose diagnosis rests on blood counts, bone-marrow morphology and driver-mutation testing, and can remain uncertain. We present MPN Detector, a research prototype for decision support that reads one patient\'s molecular data and returns one of three answers: yes, no or insufficient evidence. Because the public cohorts available to us profile different people (platelet proteomics, bone-marrow stem-cell RNA-seq and blood DNA methylation), we use late fusion: one calibrated, L2-regularised logistic regression per data type separates MPN from healthy samples. Probabilities between 25% and 75%, disagreement between data types, or too many missing features give insufficient evidence instead of a forced answer. For patients called MPN, a random forest trained on MPN patients names the subtype (ET or PV) only when it receives at least 60% of the votes. Models are assessed with repeated stratified cross-validation, site splits, shuffled-label nulls and independent datasets from other laboratories; random forest, gradient boosted trees and PCA with k-nearest neighbours serve only as comparisons. An interactive demo, trained on synthetic data only, shows the full workflow. The tool is not intended for clinical use.'
+      ],
+      keywords: 'myeloproliferative neoplasms; clinical decision support; multi-omics; late fusion; selective prediction; logistic regression; random forest' },
     { id: 'why', kind: 'text', eyebrow: 'Why', title: 'The question we wanted to answer',
       paragraphs: [
         'Myeloproliferative neoplasms (MPNs) are blood cancers where the bone marrow makes too many blood cells. The three classic types are essential thrombocythemia (ET), polycythemia vera (PV) and myelofibrosis (MF). They can be hard to tell apart from other causes of high blood counts.',

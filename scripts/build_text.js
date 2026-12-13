@@ -11,8 +11,10 @@ for (const s of D.sections) {
   if (s.kind === 'figures') { s.items.forEach(i => { o += `<figure><img src="${esc(i.src)}" alt="${esc(i.alt)}" style="max-width:100%"><figcaption>${esc(i.caption)}</figcaption></figure>\n`; }); continue; }
   (s.items || []).forEach(i => { o += `<h3>${esc(i.title)}${i.when ? ' (' + esc(i.when) + ')' : ''}</h3><p>${esc(i.text)}</p>\n`; });
   (s.tabs || []).forEach(t => { o += `<h3>${esc(t.label)}</h3><p>${esc(t.text)}</p>\n`; });
+  if (s.authors) o += `<p><em>${esc(s.authors)}</em></p>\n`;
   (s.paragraphs || []).forEach(p => { o += `<p>${esc(p)}</p>\n`; });
   if (s.chart) o += `<h3>${esc(s.chart.title)}</h3>${s.chart.illustrative ? '<p>Illustrative placeholder values.</p>' : ''}<ul>${s.chart.rows.map(r => `<li>${esc(r.label)}: ${esc(r.value)}${esc(s.chart.unit || '')}</li>`).join('')}</ul>\n`;
+  if (s.keywords) o += `<p><strong>Keywords:</strong> ${esc(s.keywords)}</p>\n`;
   if (s.after) o += `<p>${esc(s.after)}</p>\n`;
 }
 o += `<hr><p>${esc(D.footer.note)}</p></body></html>\n`;
