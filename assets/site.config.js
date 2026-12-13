@@ -3,7 +3,5 @@ window.DW_CONFIG = {
   slug: 'mpndetector-io',
   keyPrefix: 'mpndetectori1',      // versioned storage prefix: change the number to reset everyone's saved choices
   theme: 'blueprint-math',
-  palette: 'soft',       // paper | metal | nature | digital | retro | soft
-  volume: 0.8,           // 0..1 multiplier under the master ceiling
-  pad: true                  // quiet ambient bed (only palettes that define one)
+  sound: false           // no sound on this page (owner decision, 13 Dec 2026)
 };

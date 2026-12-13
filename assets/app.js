@@ -1,5 +1,5 @@
 /* App: renders window.DW_DATA as an academic project page (all text via textContent), then starts the kit.
-   Order matters: render first so reveal and parallax find their elements, then motion, sound, transitions, controls. */
+   Order matters: render first so reveal and parallax find their elements, then motion, transitions and the theme switch. No sound, and no motion settings. */
 (function (root) {
   'use strict';
   var DW = root.DW, D = root.DW_DATA, C = root.DW_CONFIG || {}, el = DW.ui.el, app = document.getElementById('app');
@@ -14,7 +14,7 @@
   }
   function figure(parent, f, cls) {
     var fig = add(parent, el('figure', { class: 'ap-fig ' + (cls || ''), 'data-reveal': '' }));
-    var a = add(fig, el('a', { href: f.src, class: 'ap-fig-img', 'data-snd': 'open' }));
+    var a = add(fig, el('a', { href: f.src, class: 'ap-fig-img'}));
     add(a, el('img', { src: f.src, alt: f.alt, loading: 'lazy', decoding: 'async' }));
     if (f.caption) add(fig, el('figcaption', {}, f.caption));
     return fig;
@@ -94,7 +94,6 @@
     function select(i, focus) {
       panels.forEach(function (x, k) { x.b.setAttribute('aria-selected', String(k === i)); x.b.tabIndex = k === i ? 0 : -1; x.p.hidden = k !== i; });
       if (focus) panels[i].b.focus();
-      DW.sound && DW.sound.play('whoosh');
     }
     sw.addEventListener('keydown', function (e) {
       var i = panels.findIndex(function (x) { return x.b.getAttribute('aria-selected') === 'true'; });
@@ -157,7 +156,7 @@
   function bibtex() {
     var w = section('bibtex', 'BibTeX');
     var box = add(w, el('div', { class: 'ap-bib', 'data-reveal': '' })), pre = add(box, el('pre', {})); add(pre, el('code', {}, D.bibtex));
-    var b = add(box, el('button', { type: 'button', class: 'ap-btn small', 'data-snd': 'none' }, 'Copy'));
+    var b = add(box, el('button', { type: 'button', class: 'ap-btn small'}, 'Copy'));
     b.addEventListener('click', function () {
       var done = function () { DW.ui.toast('BibTeX copied.'); };
       if (navigator.clipboard) navigator.clipboard.writeText(D.bibtex).then(done, function () { DW.ui.toast('Copy failed: select the text instead.', 'error'); });
@@ -174,7 +173,7 @@
   }
 
   /* Teaser: the three-answer rule drawn live. Illustrative chances drop onto a 0-100% bar, land in their zone
-     (<=25% no, >=75% yes, otherwise insufficient evidence) and fade. A soft cue plays on a yes or no landing. */
+     (<=25% no, >=75% yes, otherwise insufficient evidence) and fade. */
   function heroBar() {
     var cv = document.querySelector('.ap-ring-core canvas'); if (!cv) return;
     var cx = cv.getContext('2d'), W = cv.width, H = cv.height, X0 = 30, X1 = W - 30, BY = 170, dots = [], spawn = 0, rnd = DW.motion.pure.rng(11);
@@ -201,7 +200,7 @@
     DW.motion.ticker({ name: 'hero-bar', el: cv, fn: function (dt) {
       spawn -= dt; if (spawn <= 0 && dots.length < cap) { dots.push({ p: chance(), y: 12, vy: 0, life: 1.6, landed: false }); spawn = 0.8; }
       dots.forEach(function (d) {
-        if (!d.landed) { d.vy += 900 * dt; d.y += d.vy * dt; if (d.y >= BY) { d.y = BY; d.landed = true; if (zone(d.p) !== 'mid' && DW.sound) DW.sound.play('reveal'); } }
+        if (!d.landed) { d.vy += 900 * dt; d.y += d.vy * dt; if (d.y >= BY) { d.y = BY; d.landed = true; } }
         else d.life -= dt * 0.6;
       });
       dots = dots.filter(function (d) { return d.life > 0; }); draw();
@@ -219,8 +218,8 @@
   try {
     render(); add(document.getElementById('dw-nav'), el('a', { href: 'demo/' }, 'Demo'));
     DW.motion.init(); currentSection(); heroBar();
-    if (DW.sound) { DW.sound.setPalette(C.palette || 'soft'); DW.sound.setVolume(C.volume == null ? 1 : C.volume); DW.sound.setPad(!!C.pad); DW.sound.autowire(); }
-    DW.transitions.autowire(); DW.ui.modals(); DW.controls.init(); DW.theme.init();
+    DW.motion.setEnabled(true); DW.motion.setFx(true);		// no motion or sound settings: animations always run, unless the system asks for reduced motion
+    DW.transitions.autowire(); DW.ui.modals(); DW.theme.init();
   } catch (e) {
     /* Never leave a blank page: show the error plainly and the text version. */
     app.textContent = ''; app.appendChild(el('p', { class: 'ap-wrap' }, 'Something went wrong drawing this page. The text version still works.')); if (root.console) console.error(e);

@@ -2,7 +2,7 @@
 
 A decision-support prototype that answers yes, no or insufficient evidence for suspected myeloproliferative neoplasms.
 
-Live at <https://mpndetector.github.io/>. A static site: HTML, CSS and vanilla JavaScript, no build step, no libraries, no external requests, no trackers, no web fonts. Sounds are synthesized in the browser (no audio files).
+Live at <https://mpndetector.github.io/>. A static site: HTML, CSS and vanilla JavaScript, no build step, no libraries, no external requests, no trackers, no web fonts.
 
 ## Two parts
 - `/` (this folder's `index.html`): the academic project page: title and authors, abstract, the data, methodology, a tabbed results table with the real-data numbers, an example-case carousel (synthetic cases from `assets/cases.js`), limitations and BibTeX. Layout styles are in `assets/page.css`.
@@ -18,14 +18,14 @@ Open `index.html`, or serve the folder (`python3 -m http.server`). Deploy: GitHu
 | `assets/data.js` | all content (edit this to change the page) |
 | `assets/app.js` | renders the data, starts the kit |
 | `assets/tokens.css`, `base.css`, `components.css`, `controls.css` | design tokens and styles |
-| `assets/motion.js`, `transitions.js`, `sound.js`, `controls.js`, `components.js` | the kit: one animation loop, transitions, sound palettes, controls, components |
-| `assets/site.config.js` | theme, sound palette, storage key prefix |
+| `assets/motion.js`, `transitions.js`, `theme.js`, `components.js` | the kit: one animation loop, transitions, the light/dark/auto theme switch, components |
+| `assets/site.config.js` | theme, storage key prefix |
 | `text.html` | plain text version, built by `node scripts/build_text.js` |
 | `tests/` | `site.test.js` (pure logic and the non-negotiables audit) |
-| `DESIGN.md` | purpose, tokens, motion and sound spec, decisions |
+| `DESIGN.md` | purpose, tokens, motion spec, decisions |
 
-## Sound, motion and effects
-On by default; four symbol buttons in the header turn them off (sound, motion, effects, everything). Motion starts off if your system asks for reduced motion. Choices are remembered in this browser (`mpndetectori1-*` keys).
+## Motion and sound
+No sound, and no sound or motion settings. Animations always run, except when your system asks for reduced motion. The header keeps only the light/dark/auto theme switch.
 
 ## Test
 `npm test` (or `node tests/site.test.js`).

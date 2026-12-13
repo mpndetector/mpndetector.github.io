@@ -87,3 +87,8 @@ Signature ideas for this theme: Mesh or curve that responds to the pointer; Resu
 - Teaser: a ring of keywords rotates slowly (60 s, only with motion on) around the live three-answer bar.
 - Real numbers are copied from the team's real-data run (mpn_tool README, 12 Dec 2026). Example cases are synthetic, generated with the real pipeline code, and labelled on the page.
 - Ambient particles off; reading comes first.
+
+## No sound, no motion settings (13 Dec 2026)
+- Owner decision: removed the Sound, Motion, Effects and Quiet buttons and the sound engine (`sound.js`, `controls.js`). This overrides the kit default for this site only.
+- Animations (reveals, the rotating ring, the live bar, transitions) always run; the system reduced-motion setting still turns them off. Old saved motion choices are ignored.
+- The header keeps only the theme switch. `tests/site.test.js` waives the two audit rules that require the controls and the audio engine; the sections above about sound and the four buttons no longer apply.
