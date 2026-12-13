@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>MPN Detector, text version</title>
+<style>body{font:1.05rem/1.6 system-ui,sans-serif;max-width:42rem;margin:2rem auto;padding:0 1rem;color:#111;background:#fff}a{color:#0b4fb3}</style></head><body>
+<p><a href="index.html">Back to the full page</a> · <a href="demo/">Demo</a></p>
+<h1>MPN Detector</h1><p>A research prototype that reads one patient's lab data and answers yes, no or insufficient evidence for a myeloproliferative neoplasm.</p>
+<h2>The question we wanted to answer</h2>
+<p>Myeloproliferative neoplasms (MPNs) are blood cancers where the bone marrow makes too many blood cells. The three classic types are essential thrombocythemia (ET), polycythemia vera (PV) and myelofibrosis (MF). They can be hard to tell apart from other causes of high blood counts.</p>
+<p>We wanted to know whether public molecular data could support that decision, and how a tool should behave when the data is not good enough. Most classifiers always give an answer. We wanted one that can say &quot;insufficient evidence&quot; and mean it.</p>
+<h2>What we built</h2>
+<h3>One model per data type</h3><p>Our three public datasets come from different people, so no patient has all three. Each data type gets its own model, and the answers are combined at the end. A missing data type is reported as not available, never guessed.</p>
+<h3>Healthy or MPN: logistic regression</h3><p>A strongly regularised logistic regression with calibrated chances. Few patients and thousands of features call for the simplest model, and one weight per feature lets a doctor check what drove the answer.</p>
+<h3>Three answers</h3><p>A chance of 25% or less is no, 75% or more is yes, and anything between is insufficient evidence. Data types must agree for a combined answer.</p>
+<h3>Which subtype: random forest</h3><p>Only after a yes. A random forest trained on MPN patients names ET or PV when it gets at least 60% of the votes, otherwise &quot;subtype unclear&quot;. RNA only, for now.</p>
+<h3>Honest testing</h3><p>Repeated 5-fold cross-validation with feature selection inside each fold, a split by site, a shuffled-label null and a fake-data leakage check. Random forest and boosted trees are kept only as a comparison.</p>
+<h3>A website and an API</h3><p>The demo runs the same code on fake patients through a small web service. It never sees real patient data.</p>
+<h2>How it fits together</h2>
+<figure><img src="assets/figures/patient_flow.png" alt="Flow chart of one patient through the tool" style="max-width:100%"><figcaption>What happens to one patient: missing-data checks, step 1, the three-answer rule, combining data types and step 2.</figcaption></figure>
+<figure><img src="assets/figures/models.png" alt="Diagram of the logistic regression, random forest and boosted trees" style="max-width:100%"><figcaption>The two models in use, and gradient boosted trees as the appendix check.</figcaption></figure>
+<figure><img src="assets/figures/data_map.png" alt="Grid of sample counts per group in each dataset" style="max-width:100%"><figcaption>The data we have. No patient appears in more than one dataset.</figcaption></figure>
+<figure><img src="assets/figures/model_choice.png" alt="Three columns of reasons for each model" style="max-width:100%"><figcaption>Why these models.</figcaption></figure>
+<figure><img src="assets/figures/architecture.png" alt="Diagram of the code modules and the demo" style="max-width:100%"><figcaption>How the code fits together, and the demo side that only uses fake data.</figcaption></figure>
+<h2>What we tried, in order</h2>
+<h3>Four public datasets (Start)</h3><p>Platelet proteins, bone-marrow stem-cell RNA, blood DNA methylation and a single-cell set. The single-cell set studies progression to leukaemia, so it became background only.</p>
+<h3>The protein data had no per-sample table (Dead end)</h3><p>The proteomics record holds raw files and a run summary, and the paper's supplement has group-level results only. The loader is written, but the largest dataset cannot run until the authors share the table.</p>
+<h3>A model could have learned the plate (Dead end)</h3><p>In the protein set every ET sample sits on one plate and PV on another. A subtype model there would learn the plate, not the disease, so step 2 is off for proteins.</p>
+<h3>Three models became one (Change)</h3><p>We first ran logistic regression, random forest and boosted trees side by side. We switched to one model per step with a reason for each, and kept the other two as an appendix check.</p>
+<h3>Too few subtypes on one array (Dead end)</h3><p>The methylation set has 2 ET patients on its main array and its PV patients on an older array, so methylation answers step 1 only and MF waits for better data.</p>
+<h3>First real run done, write-up in progress (Now)</h3><p>The pipeline has run on the real RNA and methylation data and been tested once on two outside datasets from other labs. We are checking and writing up those results before putting them here. The real data is never committed, and the demo still uses fake data only.</p>
+<h2>What we have measured so far</h2>
+<p>We have not put our real-data results on this page yet. What we can show today are the real sample counts in the public records, which shape every design choice above.</p>
+<h3>Samples per dataset in the public records</h3><ul><li>Platelet proteins: 147</li><li>Methylation, EPIC v2: 40</li><li>Stem-cell RNA: 22</li><li>Methylation, 450K: 12</li></ul>
+<p>On fake data with no real signal, the step 1 model scored an AUC near 0.57, close to the 0.5 of guessing. That fake-data check shows no test patient leaks into training; it says nothing about real patients.</p>
+<h2>What we learned, and what is still wrong</h2>
+<p>Checking what a dataset really contains mattered more than any model choice. Two of our three datasets changed the design: one had no usable table, and one mixed disease groups with lab batches.</p>
+<p>Saying &quot;insufficient evidence&quot; turns out to be a design decision at every level: for a middle chance, for disagreeing data types, for too many missing features, and for a subtype without a clear majority.</p>
+<p>Still wrong or untested: the cohorts are small; nothing has been tested on an outside group; combining data types cannot be tested because no patient has all three; the cut-offs were not chosen inside a nested validation, so the numbers may be a little optimistic; and telling MPN from healthy is easier than the real question, MPN versus other causes of high counts.</p>
+<p>Next: the real-data run, MF in step 2 when one platform has enough patients, and an image branch for bone-marrow pictures.</p>
+<hr><p>Student research prototype for BIOT6900 at Northeastern University. Not medical advice and not for clinical use. Static page: no trackers, no web fonts, no external requests.</p></body></html>

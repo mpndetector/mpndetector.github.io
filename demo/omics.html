@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Multi-omics tool | MPN Detector</title>
+<meta name="description" content="Run proteomics, RNA or methylation data through the demo model and see a yes, no or insufficient evidence answer.">
+<link rel="stylesheet" href="assets/site.css?v=6">
+</head>
+<body>
+<header class="nav"><div class="wrap">
+  <a class="logo" href="index.html"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 4c5 6 8 9.500 8 14a8 8 0 0 1-16 0c0-4.500 3-8 8-14z"/><path d="M11.500 19h9M16 14.500v9"/></svg>MPN Detector</a>
+  <a class="l" href="../">Project</a><a class="l" href="index.html">Overview</a><a class="l" href="omics.html" aria-current="page">Multi-omics tool</a><a class="l" href="images.html">Image tool<span class="tag">Experimental</span></a><a class="l" href="method.html">Method</a>
+</div></header>
+<div class="banner2" role="note">Demo model trained on fake data. Not for clinical use.</div>
+<main class="wrap" id="main">
+
+<h1>Multi-omics tool</h1>
+
+<section class="hero na" id="hero" aria-live="polite">
+  <div class="answer" id="hans"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12"/></svg><span>No answer yet</span></div>
+  <p id="hsub" class="muted" style="margin:0">Add a patient below.</p>
+  <p id="hsubtype" class="subtype" hidden></p>
+  <div class="chips" id="legend" role="group" aria-label="Show one data type"></div>
+  <div class="oneflag" id="flag" hidden></div>
+</section>
+
+<div class="tabs" id="tabs" role="group" aria-label="Data type">
+  <button type="button" data-m="proteomics" aria-pressed="true">Proteomics</button>
+  <button type="button" data-m="rna" aria-pressed="false">RNA</button>
+  <button type="button" data-m="methylation" aria-pressed="false">Methylation</button>
+</div>
+<label class="drop" id="drop" for="csv"><b>Drop a patient file here</b>or click to choose a CSV with one patient row<input type="file" id="csv" accept=".csv,text/csv"></label>
+<div class="links" id="links">
+  <span>No file? Try a fake patient:</span>
+  <button type="button" data-kind="healthy">healthy</button>
+  <button type="button" data-kind="mpn">MPN</button>
+  <button type="button" data-kind="unclear">unclear</button>
+  <span class="spin" id="spin" aria-hidden="true"></span>
+</div>
+<div class="note" id="live" role="status" aria-live="polite" style="min-height:20px;margin-top:6px"></div>
+
+<div class="list" id="list" style="margin-top:14px"></div>
+
+<details class="more" style="margin-top:22px"><summary>About this result</summary><div class="in">
+  <p>Step 1: each data type has its own logistic regression model. The combined answer is yes or no only when every data type you ran agrees. Otherwise it is insufficient evidence. A chance below 25% is no, above 75% is yes.</p>
+  <p>Step 2: when step 1 says yes, a random forest suggests the subtype (ET or PV). It runs for RNA only, and a subtype is named only with at least 60% of the forest's votes. Proteomics and methylation have no subtype step, because their subtypes were measured in separate batches.</p>
+  <p class="note">The demo model is trained on fake data and the rule has not been tested on real patients. <a href="method.html">Method and limits</a></p>
+</div></details>
+
+<footer>Student research prototype for BIOT 6900 at Northeastern University. Not medical advice and not for clinical use. A doctor makes every decision.</footer>
+</main>
+<script>
+(() => {
+const API = "https://dhairyab0069-mpn-detector-demo.hf.space";
+const NAMES = {proteomics:"Proteomics", rna:"RNA", methylation:"DNA methylation"};
+const CLS = {"yes":"yes","no":"no","insufficient evidence":"un"};
+const ICO = {yes:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4.5M12 17.4v.1"/></svg>`, no:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`, un:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.6 2.6 0 1 1 3.6 2.4c-.8.4-1.1.9-1.1 1.7M12 17v.1"/></svg>`, na:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12"/></svg>`};
+const LABEL = {yes:"Yes", no:"No", un:"Insufficient evidence"};
+const SUB = {yes:"The data looks like MPN.", no:"The data looks like a healthy sample.", un:"The data cannot support an answer. More tests are needed."};
+const $ = s => document.querySelector(s);
+const esc = t => String(t).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let modality = "proteomics"; const R = {}; let filter = null;
+document.querySelectorAll("#tabs button").forEach(b => b.addEventListener("click", () => {
+  modality = b.dataset.m; document.querySelectorAll("#tabs button").forEach(x => x.setAttribute("aria-pressed", x === b));
+}));
+async function call(path, body) {
+  const r = await fetch(API + path, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)});
+  if (!r.ok) throw new Error("the service answered " + r.status);
+  return r.json();
+}
+function item(m) {
+  const r = R[m], c = CLS[r.answer];
+  const chance = (r.chance === null ? "Required data was missing." : `Chance of MPN ${Math.round(r.chance*100)}%`) + (r.subtype_p ? ` · subtype ${r.subtype === "subtype unclear" ? "unclear" : r.subtype}` : "");
+  let body = "";
+  if (r.chance !== null) body += `<div class="meter" aria-hidden="true"><i style="left:${(r.chance*100).toFixed(1)}%"></i><span style="left:25%">25%</span><span style="left:75%">75%</span></div>`;
+  if (r.features.length) body += `<div class="tw"><table><thead><tr><th>Top features</th><th>This patient</th><th>Compared with healthy and MPN</th></tr></thead><tbody>` +
+    r.features.slice(0, 6).map(f => { const w = Math.min(Math.abs(f.patient), 3)/3*50; return `<tr><td>${esc(f.feature)}</td><td>${f.patient}</td><td><div class="zbar"><u></u><b style="${f.patient>=0?"left:50%":"left:"+(50-w)+"%"};width:${w}%"></b></div></td></tr>`; }).join("") + `</tbody></table></div><p class="note">Distance from the average sample, in standard units. To the right looks more like MPN for most of these features.</p>`;
+  body += subtypeBlock(r);
+  return `<details class="item fade" data-m="${m}"><summary><span class="name">${NAMES[m]}</span><span class="line">${chance}</span><span class="pills"><span class="pill ${c}">${ICO[c]}${LABEL[c]}</span></span></summary><div class="body">${body}</div></details>`;
+}
+function subtypeBlock(r) {
+  if (r.subtype === undefined) return "";		// an older API without step 2
+  if (!r.subtype_p) return `<div class="sub2"><p class="note"><b>Step 2, subtype:</b> ${esc(r.subtype_note)}</p></div>`;
+  const bars = Object.entries(r.subtype_p).sort((a, b) => b[1] - a[1]).map(([k, v]) =>
+    `<div class="vote"><span>${esc(k)}</span><div class="vbar"><b style="width:${(v*100).toFixed(0)}%"></b></div><span>${Math.round(v*100)}%</span></div>`).join("");
+  const named = r.subtype !== "subtype unclear";
+  return `<div class="sub2"><h3>Step 2, subtype <span class="pill ${named ? "na" : "un"}">${esc(named ? r.subtype : "Unclear")}</span></h3>${bars}<p class="note">${esc(r.subtype_note)}</p></div>`;
+}
+function flagText() {
+  const run = Object.keys(R), ans = run.map(m => R[m].answer);
+  if (ans.includes("yes") && ans.includes("no")) return "Data types disagree.";
+  if (run.some(m => R[m].chance === null)) return "Some required data was missing.";
+  return "";
+}
+async function render() {
+  const run = Object.keys(R), answers = {}, subtypes = {};
+  Object.keys(NAMES).forEach(m => { answers[m] = R[m] ? R[m].answer : "not available"; subtypes[m] = R[m] && R[m].subtype_p ? R[m].subtype : null; });
+  const c = await call("/api/combine", {answers, subtypes}), k = CLS[c.answer], h = $("#hero");
+  const st = $("#hsubtype");
+  st.hidden = !(c.answer === "yes" && c.subtype !== undefined);
+  st.innerHTML = c.subtype === "not assessed" ? `<b>Subtype (step 2):</b> not assessed. Run the RNA tool to get a subtype.` : `<b>Subtype (step 2):</b> ${esc(c.subtype === "subtype unclear" ? "unclear" : c.subtype)}`;
+  h.className = "hero " + k + " swap"; void h.offsetWidth;
+  $("#hans").innerHTML = ICO[k] + `<span>${LABEL[k]}</span>`;
+  $("#hsub").textContent = SUB[k] + (run.length < 3 ? ` Based on ${run.length} of 3 data types.` : "");
+  $("#legend").innerHTML = run.map(m => { const a = CLS[R[m].answer]; return `<button type="button" class="pill ${a}" data-f="${m}" aria-pressed="${filter === m}">${ICO[a]}${NAMES[m]}</button>`; }).join("") + (filter ? `<button type="button" class="pill na" data-f="">All</button>` : "");
+  $("#legend").querySelectorAll("button").forEach(b => b.addEventListener("click", () => { filter = b.dataset.f || null; list(); render(); }));
+  const ft = flagText(), f = $("#flag"); f.hidden = !ft; f.innerHTML = ft ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4.5M12 17.4v.1"/></svg><span>${ft}</span>` : "";
+}
+function list() {
+  const ms = Object.keys(R).filter(m => !filter || m === filter);
+  $("#list").innerHTML = ms.map(item).join("");
+  const last = $("#list").querySelector(`[data-m="${ms[ms.length - 1]}"]`); if (last) last.open = true;
+}
+const live = t => $("#live").textContent = t;
+function busy(on) { $("#links").classList.toggle("busy", on); document.querySelectorAll("#links button").forEach(b => b.disabled = on); }
+async function run(fn) {
+  busy(true); live("Working. The first request can take up to a minute.");
+  try { const r = await fn(); R[r.modality] = r; filter = null; list(); await render(); live(""); $("#hero").scrollIntoView({behavior:"smooth", block:"nearest"}); }
+  catch (e) { live("Something went wrong (" + e.message + "). Try again in a minute."); }
+  busy(false);
+}
+document.querySelectorAll("[data-kind]").forEach(b => b.addEventListener("click", () => run(() => call("/api/demo", {modality, kind:b.dataset.kind}))));
+async function file(f) {
+  if (!f) return;
+  const rows = (await f.text()).trim().split(/\r?\n/).map(l => l.split(","));
+  if (rows.length !== 2) { live("The file needs a header row and exactly one patient row."); return; }
+  const values = {}; rows[0].forEach((c, i) => { const v = parseFloat(rows[1][i]); if (!Number.isNaN(v)) values[c.trim()] = v; });
+  run(() => call("/api/predict", {modality, values}));
+}
+$("#csv").addEventListener("change", ev => file(ev.target.files[0]));
+const d = $("#drop");
+["dragenter","dragover"].forEach(e => d.addEventListener(e, ev => { ev.preventDefault(); d.classList.add("on"); }));
+["dragleave","drop"].forEach(e => d.addEventListener(e, ev => { ev.preventDefault(); d.classList.remove("on"); }));
+d.addEventListener("drop", ev => file(ev.dataTransfer.files[0]));
+})();
+</script>
+<script>
+(() => { const seen = new Set(); const go = a => { if (!a.href || seen.has(a.href) || a.origin !== location.origin) return; seen.add(a.href); const l = document.createElement("link"); l.rel = "prefetch"; l.href = a.href; document.head.appendChild(l); };
+document.querySelectorAll("a[href$='.html']").forEach(a => { a.addEventListener("mouseenter", () => go(a)); a.addEventListener("touchstart", () => go(a), {passive:true}); }); })();
+</script>
+<script>
+(() => {
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  addEventListener("pageshow", () => document.body.classList.remove("leaving"));
+  if (calm) return;
+  document.addEventListener("click", e => {
+    const a = e.target.closest("a[href]");
+    if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target) return;
+    const u = new URL(a.href, location.href);
+    if (u.origin !== location.origin || u.pathname === location.pathname && u.hash) return;
+    if (u.pathname === location.pathname) return;
+    e.preventDefault(); document.body.classList.add("leaving");
+    setTimeout(() => { location.href = u.href; }, 230);
+  });
+})();
+</script>
+</body>
+</html>

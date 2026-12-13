@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Image tool (experimental) | MPN Detector</title>
+<meta name="description" content="An experimental layout for classifying bone-marrow biopsy pictures into ET, PV or MF. No model is trained yet.">
+<link rel="stylesheet" href="assets/site.css?v=6">
+</head>
+<body>
+<header class="nav"><div class="wrap">
+  <a class="logo" href="index.html"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 4c5 6 8 9.500 8 14a8 8 0 0 1-16 0c0-4.500 3-8 8-14z"/><path d="M11.500 19h9M16 14.500v9"/></svg>MPN Detector</a>
+  <a class="l" href="../">Project</a><a class="l" href="index.html">Overview</a><a class="l" href="omics.html">Multi-omics tool</a><a class="l" href="images.html" aria-current="page">Image tool<span class="tag">Experimental</span></a><a class="l" href="method.html">Method</a>
+</div></header>
+<div class="banner2" role="note">Experimental. Mock output, no trained model. Not for clinical use.</div>
+<main class="wrap" id="main">
+
+<h1>Image tool <span class="tag" style="font-size:13px;vertical-align:middle">Experimental</span></h1>
+
+<section class="hero un">
+  <div class="answer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4.5M12 17.4v.1"/></svg><span>No trained model yet</span></div>
+  <p class="muted" style="margin:0">This page previews the layout. The scores it shows are placeholders.</p>
+</section>
+
+<label class="drop" id="drop" for="img"><b>Drop a picture here</b>or click to choose one. It stays in your browser.<input id="img" type="file" accept="image/*"></label>
+<div class="note" id="live" role="status" aria-live="polite" style="min-height:20px;margin-top:6px"></div>
+
+<div id="res" hidden class="fade">
+  <div class="grid2" style="margin-top:8px;align-items:start">
+    <div>
+      <div class="stage"><canvas id="cv"></canvas><div class="wm" aria-hidden="true">MOCK</div></div>
+      <div class="row"><label class="note">Overlay <input id="ov" type="range" min="0" max="100" value="55" aria-label="Overlay strength"></label></div>
+    </div>
+    <div>
+      <div class="bars" id="bars"></div>
+      <p class="note" id="mnote" style="margin-top:12px"></p>
+    </div>
+  </div>
+</div>
+
+<details class="more" style="margin-top:22px"><summary>About this tool</summary><div class="in">
+  <p>The planned tool cuts a bone-marrow picture into tiles, scores each tile for ET, PV or MF, and shows a heat overlay. The overlay and scores here are made up from the file, not computed from the picture.</p>
+  <p class="note">The dataset has 300 images from one lab, and capture dates are tied to the subtype, so a model could learn the date instead of the disease. It has no healthy samples. <a href="method.html">Method and limits</a></p>
+</div></details>
+
+<footer>Student research prototype for BIOT 6900 at Northeastern University. Not medical advice and not for clinical use. A doctor makes every decision.</footer>
+</main>
+<script>
+(() => {
+const API = "https://dhairyab0069-mpn-detector-demo.hf.space";
+const $ = s => document.querySelector(s);
+const live = t => $("#live").textContent = t;
+let seed = 1, img = null;
+function rng(a) { return () => (a = (a * 1664525 + 1013904223) >>> 0) / 4294967296; }
+function draw() {
+  if (!img) return;
+  const cv = $("#cv"), s = Math.min(1, 640 / img.width); cv.width = Math.round(img.width * s); cv.height = Math.round(img.height * s);
+  const g = cv.getContext("2d"); g.drawImage(img, 0, 0, cv.width, cv.height);
+  const r = rng(seed), blobs = Array.from({length:3}, () => [r()*cv.width, r()*cv.height, (0.12 + r()*0.18) * Math.max(cv.width, cv.height)]);
+  g.globalAlpha = $("#ov").value / 100;
+  blobs.forEach(([x, y, rad]) => { const gr = g.createRadialGradient(x, y, 0, x, y, rad); gr.addColorStop(0, "rgba(220,40,30,.85)"); gr.addColorStop(.5, "rgba(250,170,30,.45)"); gr.addColorStop(1, "rgba(250,170,30,0)"); g.fillStyle = gr; g.fillRect(0, 0, cv.width, cv.height); });
+  g.globalAlpha = 1;
+}
+$("#ov").addEventListener("input", draw);
+$("#img").addEventListener("change", async ev => {
+  const f = ev.target.files[0]; if (!f) return;
+  $("#fname").textContent = f.name;
+  live("Reading the picture in your browser…");
+  const buf = await f.arrayBuffer();
+  const hex = [...new Uint8Array(await crypto.subtle.digest("SHA-256", buf))].map(b => b.toString(16).padStart(2, "0")).join("");
+  seed = parseInt(hex.slice(0, 8), 16);
+  const url = URL.createObjectURL(f); const im = new Image();
+  im.onload = async () => {
+    img = im; draw(); URL.revokeObjectURL(url);
+    try {
+      live("Asking the demo service for mock scores. It may take up to a minute to wake up.");
+      const r = await fetch(API + "/api/image-mock", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({digest:hex, width:im.width, height:im.height})});
+      if (!r.ok) throw new Error("the service answered " + r.status);
+      const d = await r.json(); const max = Math.max(...d.scores);
+      $("#bars").innerHTML = d.classes.map((c, i) => `<div class="bar"><span>${c}</span><span class="t"><i style="width:${(d.scores[i]*100).toFixed(0)}%"></i></span><span>${(d.scores[i]*100).toFixed(0)}%</span></div>`).join("");
+      $("#mnote").textContent = d.note; $("#res").hidden = false; live("Done. These are mock numbers.");
+    } catch (e) { live("Something went wrong: " + e.message + ". Try again in a minute."); }
+  };
+  im.onerror = () => live("That file could not be read as a picture.");
+  im.src = url;
+});
+})();
+</script>
+<script>
+(() => { const seen = new Set(); const go = a => { if (!a.href || seen.has(a.href) || a.origin !== location.origin) return; seen.add(a.href); const l = document.createElement("link"); l.rel = "prefetch"; l.href = a.href; document.head.appendChild(l); };
+document.querySelectorAll("a[href$='.html']").forEach(a => { a.addEventListener("mouseenter", () => go(a)); a.addEventListener("touchstart", () => go(a), {passive:true}); }); })();
+</script>
+<script>
+(() => {
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  addEventListener("pageshow", () => document.body.classList.remove("leaving"));
+  if (calm) return;
+  document.addEventListener("click", e => {
+    const a = e.target.closest("a[href]");
+    if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target) return;
+    const u = new URL(a.href, location.href);
+    if (u.origin !== location.origin || u.pathname === location.pathname && u.hash) return;
+    if (u.pathname === location.pathname) return;
+    e.preventDefault(); document.body.classList.add("leaving");
+    setTimeout(() => { location.href = u.href; }, 230);
+  });
+})();
+</script>
+</body>
+</html>

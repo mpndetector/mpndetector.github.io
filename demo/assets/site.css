@@ -130,7 +130,7 @@ footer{margin:48px 0 40px;padding-top:18px;border-top:1px solid var(--line);font
 /* v2: minimal and smooth */
 body{font-size:16px}
 main.wrap{max-width:760px}
-.nav .wrap{max-width:760px}
+.nav .wrap{max-width:880px}
 .banner2{background:var(--warn-bg);color:var(--warn);font-size:13px;font-weight:600;text-align:center;padding:6px 12px;border-bottom:1px solid var(--line)}
 .fade{animation:rise .35s ease both}
 @keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
