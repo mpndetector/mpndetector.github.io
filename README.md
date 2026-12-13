@@ -6,7 +6,7 @@ Live at <https://mpndetector.github.io/>. A static site: HTML, CSS and vanilla J
 
 ## Two parts
 - `/` (this folder's `index.html`): the project page, a write-up of what we built, why, what failed and what is still wrong, with the diagrams.
-- `/demo/`: the interactive demo (multi-omics tool, image tool, method). It calls the demo API on Hugging Face, which trains on fake data only. Its pages link back to the project page.
+- `/demo/`: the interactive demo (multi-omics tool, image tool, method), served from its own repo, `mpndetector/demo`. It calls the demo API on Hugging Face, which trains on fake data only. Its pages link back to the project page. `omics.html`, `method.html` and `images.html` here only redirect old links to it.
 
 ## Run
 Open `index.html`, or serve the folder (`python3 -m http.server`). Deploy: GitHub Pages from the `main` branch root (`.nojekyll` is included).
