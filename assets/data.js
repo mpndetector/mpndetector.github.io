@@ -7,10 +7,14 @@ window.DW_DATA = {
     venue: 'BIOT6900 Capstone · Northeastern University · December 2026',
     title: 'MPN Detector',
     subtitle: 'Three-Answer Decision Support for Suspected Myeloproliferative Neoplasms from Public Omics Data',
-    authors: [{ name: 'Dhairya Bhatia', aff: '1' }, { name: 'Arya Chilkuri', aff: '1' }],
+    authors: [{ name: 'Dhairya Bhatia', aff: '1' }, { name: 'Arya Chilukuri', aff: '1' }],
     affiliations: ['Northeastern University, Boston, MA'],
     links: [{ label: 'Demo', href: 'demo/', icon: 'play' }, { label: 'BibTeX', href: '#bibtex', icon: 'quote' }, { label: 'Text version', href: 'text.html', icon: 'doc' }],
-    ring: 'LATE FUSION · CALIBRATED CHANCES · THREE ANSWERS · MISSING DATA · SUBTYPE VOTES · EXTERNAL VALIDATION · ',
+    flow: [
+      { step: '1', title: 'One data type in', text: 'A patient\'s RNA or DNA methylation profile, whichever the patient has.' },
+      { step: '2', title: 'Chance of MPN', text: 'A separate model for each data type gives the chance that the patient has an MPN.' },
+      { step: '3', title: 'One of three answers', text: '25% or less is no, 75% or more is yes. In between, or data types that disagree, give insufficient evidence.' }
+    ],
     teaserCaption: 'MPN Detector reads one data type at a time and gives a doctor one of three answers. A middle chance, disagreeing data types or too many missing features give insufficient evidence instead of a forced answer.'
   },
   abstract: 'Myeloproliferative neoplasms (MPNs) are chronic blood cancers whose diagnosis rests on blood counts, bone-marrow morphology and driver-mutation testing, and can remain uncertain. We present MPN Detector, a research prototype for decision support that reads one patient\'s molecular data and returns one of three answers: yes, no or insufficient evidence. Because the public cohorts available to us profile different people (platelet proteomics, bone-marrow stem-cell RNA-seq and blood DNA methylation), we use late fusion: one calibrated, L2-regularised logistic regression per data type separates MPN from healthy samples. Probabilities between 25% and 75%, disagreement between data types, or too many missing features give insufficient evidence instead of a forced answer. For patients called MPN, a random forest trained on MPN patients names the subtype (ET or PV) only when it receives at least 60% of the votes. Models are assessed with repeated stratified cross-validation, site splits, shuffled-label nulls and independent datasets from other laboratories; random forest, gradient boosted trees and PCA with k-nearest neighbours serve only as comparisons. An interactive demo, trained on synthetic data only, shows the full workflow. The tool is not intended for clinical use.',
@@ -111,7 +115,7 @@ window.DW_DATA = {
   examples: {
     intro: 'Example cases run through the real pipeline code. These are synthetic patients from the demo data, not real people; they show how each rule behaves. Each card compares the model in use with the appendix model.'
   },
-  bibtex: '@misc{bhatia2026mpndetector,\n  title  = {MPN Detector: Three-Answer Decision Support for Suspected\n            Myeloproliferative Neoplasms from Public Omics Data},\n  author = {Bhatia, Dhairya and Chilkuri, Arya},\n  year   = {2026},\n  note   = {BIOT6900 capstone project, Northeastern University},\n  url    = {https://mpndetector.github.io/}\n}',
+  bibtex: '@misc{bhatia2026mpndetector,\n  title  = {MPN Detector: Three-Answer Decision Support for Suspected\n            Myeloproliferative Neoplasms from Public Omics Data},\n  author = {Bhatia, Dhairya and Chilukuri, Arya},\n  year   = {2026},\n  note   = {BIOT6900 capstone project, Northeastern University},\n  url    = {https://mpndetector.github.io/}\n}',
   footer: { note: 'Student research prototype. Not medical advice and not for clinical use. Static page: no trackers, no web fonts, no external requests.',
     links: [{ label: 'Demo', href: 'demo/' }, { label: 'Text version', href: 'text.html' }] }
 };

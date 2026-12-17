@@ -74,6 +74,7 @@ Signature ideas for this theme: Mesh or curve that responds to the pointer; Resu
 | Date | Decision | Why |
 |---|---|---|
 | 2026-12-13 | Scaffolded with theme `blueprint-math`, palette `soft`, transition `wipe` | starting point for a personal project write-up page |
+| 2026-12-16 | Replaced the rotating keyword ring with a three-step flow | the ring was technique names stuck together; the steps say what the tool does in plain words |
 
 ## How to extend
 - Content: edit `assets/data.js`, then `node scripts/build_text.js` to rebuild `text.html`.
@@ -84,7 +85,7 @@ Signature ideas for this theme: Mesh or curve that responds to the pointer; Resu
 
 ## Academic layout (13 Dec 2026)
 - Restyled as an academic project page after a reference project page the team liked: white page, centered section titles with a pink-to-red gradient underline, pill link buttons, figure cards on a white mat (so diagrams read in dark mode), a segmented switch over the results tables, an example-case carousel, BibTeX with copy, and a back-to-top button. Styles in `assets/page.css`; colours stay as token roles in `tokens.css` (light and dark both designed).
-- Teaser: a ring of keywords rotates slowly (60 s, only with motion on) around the live three-answer bar.
+- Teaser (16 Dec 2026): three plain numbered steps (one data type in, chance of MPN, one of three answers) above the live three-answer bar. The rotating keyword ring was removed: it read as a list of buzzwords, not an explanation.
 - Real numbers are copied from the team's real-data run (mpn_tool README, 12 Dec 2026). Example cases are synthetic, generated with the real pipeline code, and labelled on the page.
 - Ambient particles off; reading comes first.
 

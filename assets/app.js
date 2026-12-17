@@ -36,12 +36,11 @@
     var af = add(w, el('p', { class: 'ap-aff' })); h.affiliations.forEach(function (a, i) { add(af, el('sup', {}, String(i + 1))); af.appendChild(document.createTextNode(a)); });
     var l = add(w, el('div', { class: 'ap-links' }));
     h.links.forEach(function (k) { var a = add(l, el('a', { class: 'ap-pill', href: k.href, 'data-magnet': '' })); a.appendChild(icon(k.icon)); add(a, el('span', {}, k.label)); });
-    // teaser: rotating ring of keywords around the live three-answer bar
-    var tz = add(w, el('figure', { class: 'ap-teaser', 'data-reveal': '' })), ring = add(tz, el('div', { class: 'ap-ring' }));
-    var rs = svg('svg', { viewBox: '0 0 400 400', class: 'ap-ring-text', 'aria-hidden': 'true' });
-    rs.appendChild(svg('path', { id: 'ap-circle', d: 'M200,200 m-176,0 a176,176 0 1,1 352,0 a176,176 0 1,1 -352,0', fill: 'none' }));
-    var tx = svg('text', {}), tp = svg('textPath', { href: '#ap-circle', textLength: '1100', lengthAdjust: 'spacing' }); tp.textContent = h.ring; tx.appendChild(tp); rs.appendChild(tx); ring.appendChild(rs);
-    var core = add(ring, el('div', { class: 'ap-ring-core' }));
+    // teaser: the three steps in plain words, then the live three-answer bar
+    var tz = add(w, el('figure', { class: 'ap-teaser', 'data-reveal': '' }));
+    var fl = add(tz, el('ol', { class: 'ap-flow' }));
+    h.flow.forEach(function (f) { var li = add(fl, el('li', {})); add(li, el('span', { class: 'ap-flow-n' }, f.step)); add(li, el('strong', {}, f.title)); add(li, el('span', {}, f.text)); });
+    var core = add(tz, el('div', { class: 'ap-bar-card' }));
     add(core, el('canvas', { width: '520', height: '300', role: 'img', 'aria-label': 'Animated three-answer bar: illustrative chances land in the no, insufficient evidence or yes zone.' }));
     add(core, el('p', { class: 'ap-illus' }, 'Illustrative: random chances, not patients'));
     add(tz, el('figcaption', {}, h.teaserCaption));
@@ -170,7 +169,7 @@
   /* Teaser: the three-answer rule drawn live. Illustrative chances drop onto a 0-100% bar, land in their zone
      (<=25% no, >=75% yes, otherwise insufficient evidence) and fade. */
   function heroBar() {
-    var cv = document.querySelector('.ap-ring-core canvas'); if (!cv) return;
+    var cv = document.querySelector('.ap-bar-card canvas'); if (!cv) return;
     var cx = cv.getContext('2d'), W = cv.width, H = cv.height, X0 = 30, X1 = W - 30, BY = 170, dots = [], spawn = 0, rnd = DW.motion.pure.rng(11);
     var LOW = 0.25, HIGH = 0.75, cap = 12;
     function css(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim() || '#888'; }

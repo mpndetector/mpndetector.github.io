@@ -3,7 +3,7 @@
 <style>body{font:1.05rem/1.6 system-ui,sans-serif;max-width:46rem;margin:2rem auto;padding:0 1rem;color:#111;background:#fff}a{color:#0b4fb3}table{border-collapse:collapse;font-size:.9rem}td,th{border:1px solid #ccc;padding:.3rem .5rem}pre{white-space:pre-wrap}</style></head><body>
 <p><a href="index.html">Back to the full page</a> · <a href="demo/">Demo</a></p>
 <p>BIOT6900 Capstone · Northeastern University · December 2026</p><h1>MPN Detector: Three-Answer Decision Support for Suspected Myeloproliferative Neoplasms from Public Omics Data</h1>
-<p>Dhairya Bhatia, Arya Chilkuri · Northeastern University, Boston, MA</p>
+<p>Dhairya Bhatia, Arya Chilukuri · Northeastern University, Boston, MA</p>
 <h2>Abstract</h2><p>Myeloproliferative neoplasms (MPNs) are chronic blood cancers whose diagnosis rests on blood counts, bone-marrow morphology and driver-mutation testing, and can remain uncertain. We present MPN Detector, a research prototype for decision support that reads one patient's molecular data and returns one of three answers: yes, no or insufficient evidence. Because the public cohorts available to us profile different people (platelet proteomics, bone-marrow stem-cell RNA-seq and blood DNA methylation), we use late fusion: one calibrated, L2-regularised logistic regression per data type separates MPN from healthy samples. Probabilities between 25% and 75%, disagreement between data types, or too many missing features give insufficient evidence instead of a forced answer. For patients called MPN, a random forest trained on MPN patients names the subtype (ET or PV) only when it receives at least 60% of the votes. Models are assessed with repeated stratified cross-validation, site splits, shuffled-label nulls and independent datasets from other laboratories; random forest, gradient boosted trees and PCA with k-nearest neighbours serve only as comparisons. An interactive demo, trained on synthetic data only, shows the full workflow. The tool is not intended for clinical use.</p><p><strong>Keywords:</strong> myeloproliferative neoplasms · clinical decision support · multi-omics · late fusion · selective prediction</p>
 <h3>Problem: No patient has all three data types</h3><p>The public protein, RNA and methylation cohorts come from different people, and the largest has no per-sample table. One joint model is impossible.</p>
 <h3>Idea: One model per data type, three answers</h3><p>Calibrated logistic regression per data type; 25% or less is no, 75% or more is yes, anything else is insufficient evidence. A random forest names ET or PV after a yes.</p>
@@ -29,7 +29,7 @@
 <h2>BibTeX</h2><pre>@misc{bhatia2026mpndetector,
   title  = {MPN Detector: Three-Answer Decision Support for Suspected
             Myeloproliferative Neoplasms from Public Omics Data},
-  author = {Bhatia, Dhairya and Chilkuri, Arya},
+  author = {Bhatia, Dhairya and Chilukuri, Arya},
   year   = {2026},
   note   = {BIOT6900 capstone project, Northeastern University},
   url    = {https://mpndetector.github.io/}
