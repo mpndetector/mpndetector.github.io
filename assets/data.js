@@ -52,22 +52,21 @@ window.DW_DATA = {
   method: {
     figure: { dom: 'flow', png: 'assets/figures/patient_flow.png?v=2', caption: 'Path of one patient. Each available data type is checked for missing features, scored by the step 1 model and mapped to one of three answers. Answers are combined across data types, and a combined yes goes to the step 2 subtype model.' },
     text: 'The MPN Detector pipeline treats each data type on its own (late fusion), because no patient has all three. Step 1 is a standardise → 200-feature F-test filter → L2 logistic regression (C = 0.05) → Platt calibration pipeline, refitted inside every training fold. Step 2 is a 500-tree random forest trained on MPN patients only. Missing data types are reported as not available, never imputed; up to 10% missing features are filled with training medians.',
-    models: { dom: 'models', png: 'assets/figures/models.png?v=2', caption: 'Models in use (logistic regression for step 1, random forest for step 2) and gradient boosted trees, which appear only as an appendix comparison. Weights and votes are illustrative.' },
+    models: { dom: 'models', png: 'assets/figures/models.png?v=3', caption: 'The two models in use: logistic regression for step 1 and a random forest for step 2. Weights and votes are illustrative.' },
     modelsData: {
       pipeline: [{ t: 'One patient,\none data type' }, { t: 'Scale\nfeatures' }, { t: 'Keep top 200 features\n(F-test, training only)' }, { t: 'Logistic\nregression', key: true }, { t: 'Calibrate\n(Platt scaling)' }, { t: 'Chance\nof MPN' }],
       features: [['protein A', '+0.8'], ['gene B', '−0.5'], ['CpG site C', '+0.3'], ['… 200 features', '']],
       notes: [
         'L2 penalty (C = 0.05) shrinks every weight towards zero unless the data clearly supports it. Linear: each feature adds its own effect, and the weights show what drove the answer.',
-        'A subtype is named only with at least 60% of the votes, otherwise "subtype unclear". RNA only (ET or PV); the other sets measured subtypes in separate batches.',
-        'Depth 2, learning rate 0.05, 70% of patients per tree. Flagged only if it beats the model in use by more than one standard deviation; it never replaces it.'
+        'A subtype is named only with at least 60% of the votes, otherwise "subtype unclear". RNA only (ET or PV); the other sets measured subtypes in separate batches.'
       ]
     }
   },
   results: {
-    intro: 'Numbers from the real-data run (12 December 2026). AUC is the area under the ROC curve; mean ± SD over 5 repeats of stratified 5-fold cross-validation unless stated. The highlighted row is the model the tool uses.',
+    intro: 'Numbers from the real-data run (12 December 2026). AUC is the area under the ROC curve, and MSE is the mean squared error between the predicted chance and the true label (lower is better); mean ± SD over 5 repeats of stratified 5-fold cross-validation unless stated. The highlighted row is the model the tool uses.',
     tabs: [
       { id: 'internal', label: 'Internal CV', title: 'Step 1 · healthy vs MPN',
-        head: ['Data type', 'Model', 'Patients', 'AUC', 'Brier', 'Insufficient evidence', 'AUC, site split'],
+        head: ['Data type', 'Model', 'Patients', 'AUC', 'MSE', 'Insufficient evidence', 'AUC, site split'],
         rows: [
           { cells: ['RNA', 'Logistic regression', '15 MPN / 7 healthy', '0.876 ± 0.030', '0.140', '66%', '0.762'], used: true },
           { cells: ['RNA', 'Random forest', '', '0.859 ± 0.029', '0.148', '68%', '0.743'] },

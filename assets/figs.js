@@ -347,37 +347,6 @@
     again.addEventListener('click', vote); sLean.init();
     add(c2, el('p', { class: 'md-note' }, m.notes[1]));
 
-    // ---- boosted trees: add trees one by one, each closes 5% of the gap
-    var c3 = add(cards, el('article', { class: 'md-card orange', 'data-reveal': '' }));
-    add(c3, el('h4', {}, 'Appendix · Gradient boosted trees')); add(c3, el('p', { class: 'md-sub' }, 'Tested beside both steps as a check, never used for an answer'));
-    var seq = add(c3, el('div', { class: 'md-seq' })), tcols = [];
-    [['tree 1', 'errors left', 1], ['tree 2', 'more trees', 2], ['tree 100', '', 100]].forEach(function (t) {
-      var col = add(seq, el('div', { class: 'md-tcol' })); col.appendChild(tree('o')); add(col, el('small', {}, t[0])); tcols.push({ col: col, at: t[2] });
-      if (t[1]) add(seq, el('span', { class: 'md-arrow' }, t[1]));
-    });
-    add(c3, el('p', { class: 'md-formula' }, 'score = 0.05 × (tree 1 + … + tree 100)'));
-    var nTrees = 1, gap = add(c3, el('div', { class: 'md-gap' }));
-    var gRow = add(gap, el('div')); add(gRow, el('span', {}, 'Fit so far')); var gBar = add(gRow, el('i')); var gOut = add(gRow, el('b', {}, ''));
-    var ctl3 = add(c3, el('div', { class: 'md-ctl' }));
-    var sTrees = slider(ctl3, 'Trees added', 1, 100, 1, nTrees, function (v) { return String(v); }, function (v) { nTrees = v; boost(); });
-    var play = add(ctl3, el('button', { type: 'button', class: 'md-btn orange' }, 'Play'));
-    function boost() {
-      var fit = 1 - Math.pow(0.95, nTrees);
-      gBar.style.setProperty('--w', (fit * 100).toFixed(1) + '%'); gOut.textContent = Math.round(fit * 100) + '%';
-      tcols.forEach(function (t) { t.col.classList.toggle('dim', nTrees < t.at); });
-    }
-    sTrees.init();
-    var playing = null;
-    play.addEventListener('click', function () {
-      if (playing) { playing.cancel(); playing = null; play.textContent = 'Play'; return; }
-      if (!motionOK()) { sTrees.set(100); return; }
-      play.textContent = 'Stop';
-      playing = tween({ from: 1, to: 100, dur: 3200, ease: 'linear', update: function (v) { sTrees.set(Math.round(v)); } });
-      playing.finished.then(function () { playing = null; play.textContent = 'Play'; });
-    });
-    var chk = add(c3, el('div', { class: 'md-checks' }));
-    add(chk, el('span', {}, 'Step 1 check: beside logistic regression (AUC, calibration)')); add(chk, el('span', {}, 'Step 2 check: beside the forest (balanced accuracy)'));
-    add(c3, el('p', { class: 'md-note' }, m.notes[2]));
   }
 
   root.MPNFig = { dataMap: dataMap, confusion: confusion, flow: flow, models: models };
